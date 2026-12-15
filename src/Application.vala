@@ -16,6 +16,11 @@ namespace Marquee {
         protected override void startup () {
             base.startup ();
             Granite.init ();
+            // Adw.Application would load this for us; a plain application has to
+            var style = new Gtk.CssProvider ();
+            style.load_from_resource ("/com/oculusdesktop/Marquee/style.css");
+            Gtk.StyleContext.add_provider_for_display (Gdk.Display.get_default (), style,
+                                                       Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
             Gtk.Window.set_default_icon_name (Config.APP_ID);
 
             var quit_action = new SimpleAction ("quit", null);
