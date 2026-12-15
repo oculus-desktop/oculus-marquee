@@ -140,7 +140,9 @@ private async void scenario () throws Error {
     string arguments;
     FileUtils.get_contents (engine.engine_path + ".args", out arguments);
     assert (arguments.has_prefix ("--ignore-config\n"));
-    assert (arguments.contains ("\nbv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best\n"));
+    // Segmented streams first, asked for as the player whose addresses download
+    assert (arguments.contains ("\nbv*[height<=1080][protocol^=m3u8]+ba[protocol^=m3u8]/bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best\n"));
+    assert (arguments.contains ("\n--extractor-args\nyoutube:player_client=visionos,default\n"));
     assert (arguments.contains ("\ndeno:" + engine.runtime_path + "\n"));
     assert (arguments.contains ("\nYouTube-Restrict:Strict\n"));
     assert (arguments.has_suffix ("\n--\n" + link.url + "\n"));

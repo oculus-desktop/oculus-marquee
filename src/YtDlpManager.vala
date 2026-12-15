@@ -21,7 +21,12 @@ namespace Marquee {
         private const int64 LARGEST_DOWNLOAD = 250 * 1024 * 1024;
         private const uint RUN_SECONDS = 90;
         /* At most 1080p, and H.264 where there is a choice: every computer can decode it */
-        private const string FORMAT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best";
+        /* Segmented streams first: YouTube refuses many of the plain addresses (403), at the start or partway in */
+        private const string FORMAT = "bv*[height<=1080][protocol^=m3u8]+ba[protocol^=m3u8]"
+                                      + "/bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best";
+        /* Which of YouTube's players to ask as. "visionos" offers segmented streams that do download, children's
+         * videos included; yt-dlp's own choice stays behind it for videos that one is not given. */
+        private const string CLIENTS = "youtube:player_client=visionos,default";
         private const string FORMAT_ORDER = "res:1080,vcodec:h264,acodec:m4a";
 
         private class Tool {
@@ -383,7 +388,9 @@ namespace Marquee {
 
         public async Streams resolve (Link link, bool strict, Cancellable? cancellable = null) throws Error {
             yield ensure (false, cancellable);
-            string[] options = { "--no-playlist", "-j", "-f", FORMAT, "-S", FORMAT_ORDER };
+            string[] options = {
+                "--no-playlist", "-j", "-f", FORMAT, "-S", FORMAT_ORDER, "--extractor-args", CLIENTS
+            };
             return parse_streams (yield run (options, link.url, strict, cancellable));
         }
 
