@@ -11,7 +11,10 @@ logic = declare_dependency(
     dependencies: logic_deps
 )
 
-test('logic', executable('logic-test', 'LogicTest.vala', dependencies: logic))
+test(
+    'logic', executable('logic-test', 'LogicTest.vala', dependencies: logic),
+    env: {'MARQUEE_FIXTURES': meson.current_source_dir() / 'fixtures'}
+)
 test('engine', executable('engine-test', 'EngineTest.vala', dependencies: logic), timeout: 120)
 
 python = find_program('python3')

@@ -1,7 +1,7 @@
 project(
     'com.oculusdesktop.Marquee',
     'vala', 'c',
-    version: '0.1.0',
+    version: '0.2.0',
     license: 'GPL-3.0-or-later',
     meson_version: '>= 1.1'
 )
@@ -23,7 +23,9 @@ granite_dep = dependency('granite-9')
 gst_dep = dependency('gstreamer-1.0', version: '>= 1.24')
 soup_dep = dependency('libsoup-3.0')
 json_dep = dependency('json-glib-1.0')
+webkit_dep = dependency('webkitgtk-6.0')
 posix_dep = valac.find_library('posix')
+math_dep = cc.find_library('m')
 
 subdir('vapi')
 

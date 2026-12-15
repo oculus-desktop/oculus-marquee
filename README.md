@@ -1,7 +1,7 @@
 # Marquee
 
-A YouTube client for Oculus Desktop that a parent can hand to a child. It has no comments, no recommendations and no
-way out to the web, and it follows the account's parental controls (libmalcontent). Without any restriction it is an
+A YouTube client for Oculus Desktop that a parent can hand to a child. It has no comments and no
+way out to the web, it suggests videos only where nothing restricts the account to approved channels, and it follows the account's parental controls (libmalcontent). Without any restriction it is an
 ordinary channel-following video app.
 
 App ID `com.oculusdesktop.Marquee`, Vala, GTK 4, libadwaita, Granite 9, GStreamer. Not made or endorsed by YouTube or
@@ -11,9 +11,9 @@ Google.
 
 | Mode | When | What you get |
 |---|---|---|
-| Open | No age rating or web restriction | Search, open a link, follow channels and playlists, history |
-| Restricted | The age rating restricts something, or safe search is forced, or a parent chose it | Strict search; no live streams, Shorts or age-restricted videos; changing the list needs an administrator's password |
-| Approved only | The rating allows none or mild violence, sex or language, or the web filter is an allow list, or a parent chose it | Only approved channels and playlists; search is hidden |
+| Open | No age rating or web restriction | Search, open a link, follow channels and playlists, history, suggestions, signing in to YouTube |
+| Restricted | The age rating restricts something, or safe search is forced, or a parent chose it | Strict search; no live streams, Shorts or age-restricted videos (suggestions too); changing the list needs an administrator's password |
+| Approved only | The rating allows none or mild violence, sex or language, or the web filter is an allow list, or a parent chose it | Only approved channels and playlists; search, suggestions and signing in are hidden |
 
 Family Settings (administrator password, `com.endlessm.ParentalControls.AppFilter.ChangeOwn`) can only tighten what
 the account's settings ask for. It also turns skipping off and caps the volume.
@@ -27,7 +27,31 @@ restricted before, it stays in Approved only.
 YouTube addresses come from [yt-dlp](https://github.com/yt-dlp/yt-dlp), which needs the
 [Deno](https://deno.com) JavaScript runtime. Marquee keeps both in its data directory, checks for new releases once a
 day, and installs a download only if it matches the release's checksum. A failed update keeps the working copy.
-yt-dlp runs with `--ignore-config`, without cookies, and only ever on a YouTube address or a search.
+yt-dlp runs with `--ignore-config`, without cookies, and only ever on a YouTube address or a search. The two
+exceptions are asked of a signed-in account and are described under Account.
+
+## Account and suggestions
+
+The account button (not shown in Approved only) signs in to YouTube. There is no client ID: Marquee shows Google's own
+sign-in page in a web view that keeps nothing, and when it reaches YouTube copies the page's Google and YouTube cookies
+to `~/.local/share/marquee/account/cookies.txt` (inside the Flatpak, its own data directory; readable by the user only).
+Marquee never sees the password. Signing out deletes the file.
+
+The cookies are given to yt-dlp for two things only: YouTube's home page (`:ytrec`), and telling YouTube that a video
+was watched (`--mark-watched`), so that what it suggests takes Marquee's viewing into account. Playing, searching and
+channel lists still run without them. Signing in to Google this way is not something YouTube supports, and it may ask
+for a captcha or turn the account's sessions over; signing out and in again fixes that.
+
+The **For You** page shows, in this order:
+
+1. YouTube's home page, when signed in.
+2. YouTube's own "up next" for the last few videos watched, which Marquee asks of the website's `youtubei/v1/next`
+   address with only the video ID, and no cookies. This is the part most likely to need changing when YouTube changes
+   (`src/Related.vala`).
+3. Searches for the channels and titles watched most, from the desktop's activity log, when the first two give too
+   little.
+
+Videos already watched are left out, and outside Open mode every suggestion is checked again like any other video.
 
 Picture and sound arrive as separate streams; each gets its own `uridecodebin3` on one pipeline.
 
@@ -47,7 +71,7 @@ flatpak-builder --user --install --force-clean build-flatpak com.oculusdesktop.M
 The manifest builds the part of libmalcontent that reads parental controls (`flatpak/libmalcontent`), since the runtime
 doesn't ship it.
 
-Native (needs `malcontent-devel`, `granite-9`, `gtk4`, `libadwaita`, `gstreamer1`, `libsoup3`, `json-glib` development
+Native (needs `malcontent-devel`, `granite-9`, `gtk4`, `libadwaita`, `gstreamer1`, `libsoup3`, `json-glib`, `webkitgtk6.0` development
 files, and `unzip` at run time):
 
 ```sh

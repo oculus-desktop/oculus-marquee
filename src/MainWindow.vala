@@ -14,6 +14,15 @@ namespace Marquee {
         private ActivityClient activity;
         private ThumbnailLoader thumbnails = new ThumbnailLoader ();
         private Authorization authorization = new Authorization ();
+        private Account account;
+        private Suggestions suggestions;
+        /* The suggestions page is showing, rather than a channel or a search */
+        private bool for_you = false;
+        /* What was last suggested, until something makes it stale */
+        private GenericArray<Video>? feed_cache = null;
+        private string? marked = null;
+        private Gtk.MenuButton account_button;
+        private Gtk.Button refresh_button = new Gtk.Button.with_label (_("Refresh"));
 
         private Gtk.Overlay toasts = new Gtk.Overlay ();
         private Granite.Toast notice = new Granite.Toast ("");
@@ -52,12 +61,15 @@ namespace Marquee {
         private Mode last_mode;
 
         public MainWindow (Gtk.Application app, AllowlistStore store, YtDlpManager engine,
-                           ParentalControlService policy, ActivityClient activity) {
+                           ParentalControlService policy, ActivityClient activity, Account account,
+                           Suggestions suggestions) {
             Object (application: app, title: _("Marquee"), default_width: 1100, default_height: 740);
             this.store = store;
             this.engine = engine;
             this.policy = policy;
             this.activity = activity;
+            this.account = account;
+            this.suggestions = suggestions;
             width_request = 360;
             height_request = 360;
 
@@ -66,7 +78,9 @@ namespace Marquee {
             last_mode = policy.mode;
             policy.changed.connect (on_policy);
             store.changed.connect (on_channels);
+            account.changed.connect (on_account);
             engine.status.connect ((text) => toast (text));
+            update_account ();
             on_policy ();
             on_channels ();
         }
@@ -128,6 +142,24 @@ namespace Marquee {
             // Disabled unless there is something to put back, so that entries keep their own undo
             undo_action.set_enabled (false);
             undo_action.activate.connect (undo);
+            var sign_in = new SimpleAction ("sign-in", null);
+            sign_in.activate.connect (() => {
+                if (browsing () && policy.mode != APPROVED && !account.signed_in) {
+                    var view = new SignInView (account);
+                    view.done.connect (() => {
+                        navigation.pop ();
+                        toast (_("Signed in to YouTube"));
+                    });
+                    navigation.push (view);
+                }
+            });
+            var sign_out = new SimpleAction ("sign-out", null);
+            sign_out.activate.connect (() => {
+                account.sign_out ();
+                toast (_("Signed out of YouTube"));
+            });
+            add_action (sign_in);
+            add_action (sign_out);
             add_action (open);
             add_action (history);
             add_action (search);
@@ -157,6 +189,8 @@ namespace Marquee {
                 name = page.title;
             } else if (search_term != "") {
                 name = search_term;
+            } else if (for_you) {
+                name = _("Suggested for You");
             } else if (current != null) {
                 name = current.title;
             }
@@ -171,6 +205,9 @@ namespace Marquee {
             var family = header_button ("changes-prevent", _("Family Settings"), null);
             family.clicked.connect (() => open_family.begin ());
 
+            account_button = new Gtk.MenuButton () { icon_name = "avatar-default" };
+            account_button.add_css_class (Granite.STYLE_CLASS_LARGE_ICONS);
+
             search_entry = new Gtk.SearchEntry () {
                 placeholder_text = _("Search Videos or Paste a Link"), width_chars = 28, valign = CENTER
             };
@@ -180,6 +217,7 @@ namespace Marquee {
             header.pack_start (add);
             // Settings last, at the very end
             header.pack_end (family);
+            header.pack_end (account_button);
             header.pack_end (history);
             header.pack_end (search_entry);
 
@@ -199,7 +237,14 @@ namespace Marquee {
             unfollow_button.valign = CENTER;
             unfollow_button.clicked.connect (() => unfollow.begin ());
             var heading_row = new Gtk.Box (HORIZONTAL, 12);
+            refresh_button.valign = CENTER;
+            refresh_button.visible = false;
+            refresh_button.clicked.connect (() => {
+                feed_cache = null;
+                show_current.begin ();
+            });
             heading_row.append (heading);
+            heading_row.append (refresh_button);
             heading_row.append (unfollow_button);
 
             var page = new Gtk.Box (VERTICAL, 18) {
@@ -260,6 +305,30 @@ namespace Marquee {
             notice.dismissed.connect ((reason) => forget_removed ());
         }
 
+        /* The account */
+
+        private void update_account () {
+            var menu = new Menu ();
+            var label = account.signed_in ? _("Signed in to YouTube") : _("Sign in to YouTube");
+            if (account.signed_in) {
+                menu.append (_("Sign Out of YouTube"), "win.sign-out");
+            } else {
+                menu.append (_("Sign In to YouTube…"), "win.sign-in");
+            }
+            account_button.menu_model = menu;
+            account_button.tooltip_text = label;
+            account_button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
+        }
+
+        private void on_account () {
+            update_account ();
+            feed_cache = null;
+            marked = null;
+            if (for_you && browsing ()) {
+                show_current.begin ();
+            }
+        }
+
         /* Parental controls */
 
         private void on_policy () {
@@ -268,6 +337,10 @@ namespace Marquee {
                 last_mode = mode;
                 // What was fetched or is playing was chosen under other rules
                 listed.remove_all ();
+                feed_cache = null;
+                if (mode == APPROVED && navigation.visible_page != null && navigation.visible_page.tag == "signin") {
+                    navigation.pop ();
+                }
                 if (navigation.visible_page == player_page) {
                     navigation.pop ();
                 }
@@ -278,6 +351,7 @@ namespace Marquee {
                 on_channels ();
             }
             search_entry.visible = mode != APPROVED;
+            account_button.visible = mode != APPROVED;
             player.allow_seek = store.allow_seek;
             player.max_volume = store.max_volume;
 
@@ -353,26 +427,51 @@ namespace Marquee {
             }
 
             // Keep the selection if the channel is still there
+            var suggesting = policy.mode != APPROVED;
             var selected = current != null && store.contains (current.kind, current.id);
             if (!selected) {
                 current = null;
             }
-            if (current == null && search_term == "" && store.length > 0) {
+            if (!suggesting || current != null || search_term != "") {
+                for_you = false;
+            }
+            if (!for_you && current == null && search_term == "" && store.length > 0) {
                 current = store.get_channel (0);
+            }
+            // With nothing followed, suggestions are what there is to show
+            if (current == null && search_term == "" && suggesting) {
+                for_you = true;
             }
 
             Gtk.ToggleButton? group = null;
+            if (suggesting) {
+                var pill = new Gtk.ToggleButton () {
+                    child = new Gtk.Label (_("For You")), group = group, active = for_you
+                };
+                pill.clicked.connect (() => {
+                    search_term = "";
+                    search_entry.text = "";
+                    current = null;
+                    for_you = true;
+                    pill.active = true;
+                    show_current.begin ();
+                    retitle ();
+                });
+                group = pill;
+                pills.append (pill);
+            }
             for (var i = 0; i < store.length; i++) {
                 var channel = store.get_channel (i);
                 var pill = new Gtk.ToggleButton () {
                     child = new Gtk.Label (channel.title) { ellipsize = END, max_width_chars = 24 },
                     group = group,
-                    active = search_term == "" && current != null && current.id == channel.id
+                    active = !for_you && search_term == "" && current != null && current.id == channel.id
                              && current.kind == channel.kind
                 };
                 pill.clicked.connect (() => {
                     search_term = "";
                     search_entry.text = "";
+                    for_you = false;
                     current = channel;
                     pill.active = true;
                     show_current.begin ();
@@ -383,7 +482,7 @@ namespace Marquee {
                 }
                 pills.append (pill);
             }
-            pill_scroller.visible = store.length > 0;
+            pill_scroller.visible = store.length > 0 || suggesting;
             show_current.begin ();
             retitle ();
         }
@@ -423,6 +522,11 @@ namespace Marquee {
             if (listing != null) {
                 listing.cancel ();
                 listing = null;
+            }
+            refresh_button.visible = false;
+            if (for_you) {
+                yield show_feed ();
+                return;
             }
             if (search_term == "" && current == null) {
                 onboarding ();
@@ -486,6 +590,51 @@ namespace Marquee {
             grid.remove_all ();
             for (var i = 0; i < shown_videos.length; i++) {
                 grid.append (card (shown_videos[i], mine_or_new (), searching));
+            }
+            views.visible_child_name = "grid";
+        }
+
+        /* What YouTube suggests, or failing that what searching for the watched videos finds */
+        private async void show_feed () {
+            var mode = policy.mode;
+            var videos = feed_cache;
+            if (videos == null) {
+                var mine = new Cancellable ();
+                listing = mine;
+                views.visible_child_name = "loading";
+                videos = yield suggestions.load (account.signed_in, mode != OPEN, mine);
+                if (mine.is_cancelled () || mode != policy.mode || !for_you) {
+                    return;
+                }
+                feed_cache = videos;
+            }
+
+            shown_videos = new GenericArray<Video> ();
+            for (var i = 0; i < videos.length; i++) {
+                if (Policy.video_allowed (mode, videos[i], true)) {
+                    shown_videos.add (videos[i]);
+                }
+            }
+            if (shown_videos.length == 0) {
+                if (store.length == 0) {
+                    onboarding ();
+                } else {
+                    message ("edit-find", _("No Suggestions Yet"),
+                             _("Watch something and Marquee will have ideas for what to watch next."));
+                    message_button ("view-refresh", _("Try Again"), _("Ask YouTube once more."), () => {
+                        feed_cache = null;
+                        show_current.begin ();
+                    });
+                }
+                return;
+            }
+
+            heading.label = _("Suggested for You");
+            unfollow_button.visible = false;
+            refresh_button.visible = true;
+            grid.remove_all ();
+            for (var i = 0; i < shown_videos.length; i++) {
+                grid.append (card (shown_videos[i], mine_or_new (), true));
             }
             views.visible_child_name = "grid";
         }
@@ -578,6 +727,7 @@ namespace Marquee {
                 if (show) {
                     search_term = "";
                     search_entry.text = "";
+                    for_you = false;
                     current = channel;
                 }
                 added = store.add (channel);
@@ -628,6 +778,7 @@ namespace Marquee {
                 return;
             }
             search_term = text;
+            for_you = false;
             var button = pills.get_first_child () as Gtk.ToggleButton;
             while (button != null) {
                 button.active = false;
@@ -760,6 +911,11 @@ namespace Marquee {
             if (policy.block != NONE || !Policy.video_allowed (policy.mode, result.video, approves (result.video))) {
                 throw new IOError.PERMISSION_DENIED (_("This video isn't allowed on this account"));
             }
+            // Open and restricted accounts only: what YouTube suggests next learns from what was watched here
+            if (account.signed_in && policy.mode != APPROVED && marked != video.id) {
+                marked = video.id;
+                engine.mark_watched.begin (link, policy.mode != OPEN);
+            }
             return result;
         }
 
@@ -768,6 +924,8 @@ namespace Marquee {
         }
 
         public void watched (Video video, uint seconds, string key) {
+            // What is suggested was chosen before this
+            feed_cache = null;
             activity.record.begin (video, seconds, key);
         }
     }

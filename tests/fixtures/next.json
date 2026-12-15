@@ -1,0 +1,883 @@
+{
+ "contents": {
+  "twoColumnWatchNextResults": {
+   "secondaryResults": {
+    "secondaryResults": {
+     "results": [
+      {
+       "lockupViewModel": {
+        "contentImage": {
+         "thumbnailViewModel": {
+          "image": {},
+          "overlays": [
+           {
+            "thumbnailBottomOverlayViewModel": {
+             "badges": [
+              {
+               "thumbnailBadgeViewModel": {
+                "icon": {},
+                "text": "3:06:50",
+                "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                "animationActivationTargetId": "XcKCFH5MF5c",
+                "animatedText": "Now playing",
+                "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                "inlinePlaybackBadgeData": {
+                 "replicateAsTimestamp": true
+                },
+                "rendererContext": {}
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "lockupMetadataViewModel": {
+          "title": {
+           "content": "Cozy Christmas Ambience With Fireplace\ud83c\udf84Soothing Instrumental Christmas Music \ud83c\udf81 Snowy Cabin Christmas"
+          },
+          "image": {
+           "decoratedAvatarViewModel": {
+            "avatar": {
+             "avatarViewModel": {
+              "image": {},
+              "avatarImageSize": "AVATAR_SIZE_M"
+             }
+            },
+            "a11yLabel": "Go to channel Happy Heaven",
+            "rendererContext": {
+             "commandContext": {
+              "onTap": {
+               "innertubeCommand": {
+                "clickTrackingParams": "CMgBENTEDBgAIhMI-r7c0fDVmAMV_e7jBx2ETwIpygEEIXCqvA==",
+                "commandMetadata": {
+                 "webCommandMetadata": {
+                  "url": "/@HappyHeavenChristmas",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                 }
+                },
+                "browseEndpoint": {
+                 "browseId": "UCuj3O4HQ1FBcsReZqJYTj7A",
+                 "canonicalBaseUrl": "/@HappyHeavenChristmas"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "metadata": {
+           "contentMetadataViewModel": {
+            "metadataRows": [
+             {
+              "metadataParts": [
+               {
+                "text": {
+                 "content": "Happy Heaven"
+                }
+               }
+              ]
+             },
+             {
+              "metadataParts": [
+               {
+                "text": {
+                 "content": "85K"
+                },
+                "accessibilityLabel": "85 thousand views",
+                "leadingIcon": {
+                 "name": "PLAY_ARROW_OUTLINED",
+                 "height": 12,
+                 "width": 12,
+                 "marginEndToken": {
+                  "spacing": 2
+                 }
+                }
+               },
+               {
+                "text": {
+                 "content": "Streamed 7d ago"
+                },
+                "accessibilityLabel": "Streamed 7 days ago"
+               }
+              ]
+             },
+             {
+              "badges": [
+               {
+                "badgeViewModel": {
+                 "badgeText": "New",
+                 "badgeStyle": "BADGE_DEFAULT"
+                }
+               }
+              ]
+             }
+            ],
+            "delimiter": " "
+           }
+          }
+         }
+        },
+        "contentId": "XcKCFH5MF5c",
+        "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+        "themedPalette": {
+         "lightThemePalette": {
+          "baseBackground": 4294963952,
+          "raisedBackground": 4294963952,
+          "additiveBackground": 566843973,
+          "textPrimary": 4281798664,
+          "textSecondary": 4286135088,
+          "outline": 860822290,
+          "keyLight": 4293111718,
+          "collectionStack": 4291529856,
+          "invertedBackground": 4287638297,
+          "textPrimaryInverse": 4294963952,
+          "textDisabled": 2135890706,
+          "dropShadow": 432626245,
+          "cardOutline": 180968005,
+          "overlayBackground": 3426160648,
+          "overlayTextPrimary": 4294963952,
+          "solidWash": 4283374354,
+          "solidRim": 4281798664,
+          "overlaySolidWash": 4294698207,
+          "overlaySolidRim": 4294963952,
+          "tonalWash": 2583687920,
+          "tonalRim": 202310144,
+          "overlayTonalWash": 436204272,
+          "overlayTonalRim": 436204272,
+          "outlineRim": 1280252690,
+          "overlayOutlineRim": 871681736,
+          "solidWashInverse": 4294233800,
+          "solidRimInverse": 2147214559,
+          "tonalWashInverse": 654308080,
+          "tonalRimInverse": 654042335,
+          "outlineRimInverse": 654308080,
+          "solidBackground": 4283374354,
+          "solidBackgroundInverse": 4291529856,
+          "tonalBackground": 868977792,
+          "tonalBackgroundInverse": 435474120,
+          "outlineInverse": 872146143,
+          "directionalLightStopPrimary": 4294698207,
+          "directionalLightStopSecondary": 4294963952,
+          "primary": 4279173632,
+          "filledStateLayer": 4281798664,
+          "tonalTouchLight": 4294963952,
+          "tonalHoverLight": 3439060191,
+          "tonalStateLayer": 420413952,
+          "overlayDisabledContainer": 871681736,
+          "overlayTonalTouchLight": 1291576543,
+          "overlayTonalHoverLight": 1291576543,
+          "overlayTonalStateLayer": 436204272,
+          "disabledContainer": 420413952,
+          "filledTouchLight": 4286135088,
+          "filledHoverLight": 4284754721,
+          "onOverlayDisabledContainer": 2583687920,
+          "overlayTonalContainer": 2583422175,
+          "overlayOutline": 872411888,
+          "onFilledContainer": 4294963952,
+          "filledContainer": 4280092162,
+          "tonalContainer": 641142792,
+          "overlayPrimary": 4294963952,
+          "onOverlayFilledContainer": 4279173632,
+          "overlayFilledTouchLight": 4294963952,
+          "overlayFilledHoverLight": 4294698207,
+          "overlayFilledStateLayer": 4293111718,
+          "overlayFilledContainer": 4294233800,
+          "onDisabledContainer": 1712259584,
+          "temporaryOutline": 860822290
+         },
+         "darkThemePalette": {
+          "baseBackground": 4280092162,
+          "raisedBackground": 4281798664,
+          "additiveBackground": 734616133,
+          "textPrimary": 4294698207,
+          "textSecondary": 4293111718,
+          "outline": 1073008328,
+          "keyLight": 4284754721,
+          "collectionStack": 4286135088,
+          "invertedBackground": 4293102972,
+          "textPrimaryInverse": 4280092162,
+          "textDisabled": 2146750152,
+          "dropShadow": 432626245,
+          "cardOutline": 180968005,
+          "overlayBackground": 3426160648,
+          "overlayTextPrimary": 4294963952,
+          "solidWash": 4294698207,
+          "solidRim": 4294963952,
+          "overlaySolidWash": 4294698207,
+          "overlaySolidRim": 4294963952,
+          "tonalWash": 217370312,
+          "tonalRim": 218100464,
+          "overlayTonalWash": 436204272,
+          "overlayTonalRim": 436204272,
+          "outlineRim": 871681736,
+          "overlayOutlineRim": 871681736,
+          "solidWashInverse": 4286135088,
+          "solidRimInverse": 871681736,
+          "tonalWashInverse": 872411888,
+          "tonalRimInverse": 870559654,
+          "outlineRimInverse": 1291842288,
+          "solidBackground": 4291529856,
+          "solidBackgroundInverse": 4283374354,
+          "tonalBackground": 435474120,
+          "tonalBackgroundInverse": 868977792,
+          "outlineInverse": 860822290,
+          "directionalLightStopPrimary": 4281798664,
+          "directionalLightStopSecondary": 4280092162,
+          "primary": 4294963952,
+          "filledStateLayer": 4293111718,
+          "tonalTouchLight": 1073472735,
+          "tonalHoverLight": 654042335,
+          "tonalStateLayer": 436204272,
+          "overlayDisabledContainer": 871681736,
+          "overlayTonalTouchLight": 1291576543,
+          "overlayTonalHoverLight": 1291576543,
+          "overlayTonalStateLayer": 436204272,
+          "disabledContainer": 436204272,
+          "filledTouchLight": 4294963952,
+          "filledHoverLight": 4294698207,
+          "onOverlayDisabledContainer": 2583687920,
+          "overlayTonalContainer": 2583422175,
+          "overlayOutline": 872411888,
+          "onFilledContainer": 4279173632,
+          "filledContainer": 4294233800,
+          "tonalContainer": 435474120,
+          "overlayPrimary": 4294963952,
+          "onOverlayFilledContainer": 4279173632,
+          "overlayFilledTouchLight": 4294963952,
+          "overlayFilledHoverLight": 4294698207,
+          "overlayFilledStateLayer": 4293111718,
+          "overlayFilledContainer": 4294233800,
+          "onDisabledContainer": 1728049904,
+          "temporaryOutline": 871681736
+         }
+        },
+        "rendererContext": {
+         "loggingContext": {},
+         "commandContext": {
+          "onTap": {
+           "innertubeCommand": {
+            "clickTrackingParams": "CMgBENTEDBgAIhMI-r7c0fDVmAMV_e7jBx2ETwIpMgdyZWxhdGVkSMS7ga29mI6GdZoBBQgBEPgdygEEIXCqvA==",
+            "commandMetadata": {
+             "webCommandMetadata": {
+              "url": "/watch?v=XcKCFH5MF5c&list=RDXcKCFH5MF5c&start_radio=1&pp=oAcB0gcJCeAIAYcqIYzv",
+              "webPageType": "WEB_PAGE_TYPE_WATCH",
+              "rootVe": 3832
+             }
+            },
+            "watchEndpoint": {
+             "videoId": "XcKCFH5MF5c",
+             "playlistId": "RDXcKCFH5MF5c",
+             "params": "wAEBuAUB",
+             "playerParams": "oAcB0gcJCeAIAYcqIYzv",
+             "nofollow": true,
+             "loggingContext": {
+              "vssLoggingContext": {
+               "serializedContextData": "Gg1SRFhjS0NGSDVNRjVj"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "lockupViewModel": {
+        "contentImage": {
+         "thumbnailViewModel": {
+          "image": {},
+          "overlays": [
+           {
+            "thumbnailBottomOverlayViewModel": {
+             "badges": [
+              {
+               "thumbnailBadgeViewModel": {
+                "icon": {},
+                "text": "3:56",
+                "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                "animationActivationTargetId": "Lrle0x_DHBM",
+                "animatedText": "Now playing",
+                "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                "inlinePlaybackBadgeData": {
+                 "replicateAsTimestamp": true
+                },
+                "rendererContext": {}
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "lockupMetadataViewModel": {
+          "title": {
+           "content": "Earth, Wind & Fire - Let's Groove (Official HD Video)"
+          },
+          "image": {
+           "decoratedAvatarViewModel": {
+            "avatar": {
+             "avatarViewModel": {
+              "image": {},
+              "avatarImageSize": "AVATAR_SIZE_M"
+             }
+            },
+            "a11yLabel": "Go to channel Earth Wind & Fire",
+            "rendererContext": {
+             "commandContext": {
+              "onTap": {
+               "innertubeCommand": {
+                "clickTrackingParams": "CMMBENTEDBgBIhMI-r7c0fDVmAMV_e7jBx2ETwIpygEEIXCqvA==",
+                "commandMetadata": {
+                 "webCommandMetadata": {
+                  "url": "/channel/UCztiH7D-fHwsMyUF8r15vsQ",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                 }
+                },
+                "browseEndpoint": {
+                 "browseId": "UCztiH7D-fHwsMyUF8r15vsQ"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "metadata": {
+           "contentMetadataViewModel": {
+            "metadataRows": [
+             {
+              "metadataParts": [
+               {
+                "text": {
+                 "content": "Earth Wind & Fire"
+                }
+               }
+              ]
+             },
+             {
+              "metadataParts": [
+               {
+                "text": {
+                 "content": "395M"
+                },
+                "accessibilityLabel": "395 million views",
+                "leadingIcon": {
+                 "name": "PLAY_ARROW_OUTLINED",
+                 "height": 12,
+                 "width": 12,
+                 "marginEndToken": {
+                  "spacing": 2
+                 }
+                }
+               },
+               {
+                "text": {
+                 "content": "13y ago"
+                },
+                "accessibilityLabel": "13 years ago"
+               }
+              ]
+             }
+            ],
+            "delimiter": " "
+           }
+          }
+         }
+        },
+        "contentId": "Lrle0x_DHBM",
+        "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+        "themedPalette": {
+         "lightThemePalette": {
+          "baseBackground": 4294964464,
+          "raisedBackground": 4294964464,
+          "additiveBackground": 568220464,
+          "textPrimary": 4282126851,
+          "textSecondary": 4287968276,
+          "outline": 861543431,
+          "keyLight": 4294159765,
+          "collectionStack": 4293559394,
+          "invertedBackground": 4287968276,
+          "textPrimaryInverse": 4294964464,
+          "textDisabled": 2136611847,
+          "dropShadow": 434002736,
+          "cardOutline": 182344496,
+          "overlayBackground": 3426488835,
+          "overlayTextPrimary": 4294964464,
+          "solidWash": 4284095495,
+          "solidRim": 4282126851,
+          "overlaySolidWash": 4294829533,
+          "overlaySolidRim": 4294964464,
+          "tonalWash": 2583688432,
+          "tonalRim": 202310656,
+          "overlayTonalWash": 436204784,
+          "overlayTonalRim": 436204784,
+          "outlineRim": 1280973831,
+          "overlayOutlineRim": 872075201,
+          "solidWashInverse": 4294627265,
+          "solidRimInverse": 2147345885,
+          "tonalWashInverse": 654308592,
+          "tonalRimInverse": 654173661,
+          "outlineRimInverse": 654308592,
+          "solidBackground": 4284095495,
+          "solidBackgroundInverse": 4293559394,
+          "tonalBackground": 871007330,
+          "tonalBackgroundInverse": 435867585,
+          "outlineInverse": 872277469,
+          "directionalLightStopPrimary": 4294829533,
+          "directionalLightStopSecondary": 4294964464,
+          "primary": 4279174144,
+          "filledStateLayer": 4282126851,
+          "tonalTouchLight": 4294964464,
+          "tonalHoverLight": 3439191517,
+          "tonalStateLayer": 420414464,
+          "overlayDisabledContainer": 872075201,
+          "overlayTonalTouchLight": 1291707869,
+          "overlayTonalHoverLight": 1291707869,
+          "overlayTonalStateLayer": 436204784,
+          "disabledContainer": 420414464,
+          "filledTouchLight": 4287968276,
+          "filledHoverLight": 4285999118,
+          "onOverlayDisabledContainer": 2583688432,
+          "overlayTonalContainer": 2583553501,
+          "overlayOutline": 872412400,
+          "onFilledContainer": 4294964464,
+          "filledContainer": 4280158209,
+          "tonalContainer": 641470979,
+          "overlayPrimary": 4294964464,
+          "onOverlayFilledContainer": 4279174144,
+          "overlayFilledTouchLight": 4294964464,
+          "overlayFilledHoverLight": 4294829533,
+          "overlayFilledStateLayer": 4294159765,
+          "overlayFilledContainer": 4294627265,
+          "onDisabledContainer": 1712260096,
+          "temporaryOutline": 861543431
+         },
+         "darkThemePalette": {
+          "baseBackground": 4280158209,
+          "raisedBackground": 4282126851,
+          "additiveBackground": 735992624,
+          "textPrimary": 4294829533,
+          "textSecondary": 4294159765,
+          "outline": 1073401793,
+          "keyLight": 4285999118,
+          "collectionStack": 4287968276,
+          "invertedBackground": 4293694068,
+          "textPrimaryInverse": 4280158209,
+          "textDisabled": 2147143617,
+          "dropShadow": 434002736,
+          "cardOutline": 182344496,
+          "overlayBackground": 3426488835,
+          "overlayTextPrimary": 4294964464,
+          "solidWash": 4294829533,
+          "solidRim": 4294964464,
+          "overlaySolidWash": 4294829533,
+          "overlaySolidRim": 4294964464,
+          "tonalWash": 217763777,
+          "tonalRim": 218100976,
+          "overlayTonalWash": 436204784,
+          "overlayTonalRim": 436204784,
+          "outlineRim": 872075201,
+          "overlayOutlineRim": 872075201,
+          "solidWashInverse": 4287968276,
+          "solidRimInverse": 872075201,
+          "tonalWashInverse": 872412400,
+          "tonalRimInverse": 871607701,
+          "outlineRimInverse": 1291842800,
+          "solidBackground": 4293559394,
+          "solidBackgroundInverse": 4284095495,
+          "tonalBackground": 435867585,
+          "tonalBackgroundInverse": 871007330,
+          "outlineInverse": 861543431,
+          "directionalLightStopPrimary": 4282126851,
+          "directionalLightStopSecondary": 4280158209,
+          "primary": 4294964464,
+          "filledStateLayer": 4294159765,
+          "tonalTouchLight": 1073604061,
+          "tonalHoverLight": 654173661,
+          "tonalStateLayer": 436204784,
+          "overlayDisabledContainer": 872075201,
+          "overlayTonalTouchLight": 1291707869,
+          "overlayTonalHoverLight": 1291707869,
+          "overlayTonalStateLayer": 436204784,
+          "disabledContainer": 436204784,
+          "filledTouchLight": 4294964464,
+          "filledHoverLight": 4294829533,
+          "onOverlayDisabledContainer": 2583688432,
+          "overlayTonalContainer": 2583553501,
+          "overlayOutline": 872412400,
+          "onFilledContainer": 4279174144,
+          "filledContainer": 4294627265,
+          "tonalContainer": 435867585,
+          "overlayPrimary": 4294964464,
+          "onOverlayFilledContainer": 4279174144,
+          "overlayFilledTouchLight": 4294964464,
+          "overlayFilledHoverLight": 4294829533,
+          "overlayFilledStateLayer": 4294159765,
+          "overlayFilledContainer": 4294627265,
+          "onDisabledContainer": 1728050416,
+          "temporaryOutline": 872075201
+         }
+        },
+        "rendererContext": {
+         "loggingContext": {},
+         "commandContext": {
+          "onTap": {
+           "innertubeCommand": {
+            "clickTrackingParams": "CMMBENTEDBgBIhMI-r7c0fDVmAMV_e7jBx2ETwIpMgdyZWxhdGVkSMS7ga29mI6GdZoBBQgBEPgdygEEIXCqvA==",
+            "commandMetadata": {
+             "webCommandMetadata": {
+              "url": "/watch?v=Lrle0x_DHBM&list=RDLrle0x_DHBM&start_radio=1&pp=oAcB",
+              "webPageType": "WEB_PAGE_TYPE_WATCH",
+              "rootVe": 3832
+             }
+            },
+            "watchEndpoint": {
+             "videoId": "Lrle0x_DHBM",
+             "playlistId": "RDLrle0x_DHBM",
+             "params": "wAEBuAUB",
+             "playerParams": "oAcB",
+             "nofollow": true,
+             "loggingContext": {
+              "vssLoggingContext": {
+               "serializedContextData": "Gg1SRExybGUweF9ESEJN"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "lockupViewModel": {
+        "contentImage": {
+         "thumbnailViewModel": {
+          "image": {},
+          "overlays": [
+           {
+            "thumbnailBottomOverlayViewModel": {
+             "badges": [
+              {
+               "thumbnailBadgeViewModel": {
+                "text": "1:03:03",
+                "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+                "animationActivationTargetId": "fFOnTjYpQ9s",
+                "animatedText": "Now playing",
+                "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE",
+                "rendererContext": {}
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        "metadata": {
+         "lockupMetadataViewModel": {
+          "title": {
+           "content": "Ariana Grande, Mariah Carey, Justin Bieber Top Christmas Songs All Time ~ Christmas Playlist 2027\ud83c\udf84\u2728\ud83c\udf85"
+          },
+          "image": {
+           "decoratedAvatarViewModel": {
+            "avatar": {
+             "avatarViewModel": {
+              "image": {},
+              "avatarImageSize": "AVATAR_SIZE_M"
+             }
+            },
+            "a11yLabel": "Go to channel Christmas Forever",
+            "rendererContext": {
+             "commandContext": {
+              "onTap": {
+               "innertubeCommand": {
+                "clickTrackingParams": "CL4BENTEDBgCIhMI-r7c0fDVmAMV_e7jBx2ETwIpygEEIXCqvA==",
+                "commandMetadata": {
+                 "webCommandMetadata": {
+                  "url": "/@Christmas.Forever.2027",
+                  "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                  "rootVe": 3611,
+                  "apiUrl": "/youtubei/v1/browse"
+                 }
+                },
+                "browseEndpoint": {
+                 "browseId": "UCUPCtnH1c1SdZXgzxo0tNPg",
+                 "canonicalBaseUrl": "/@Christmas.Forever.2027"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "metadata": {
+           "contentMetadataViewModel": {
+            "metadataRows": [
+             {
+              "metadataParts": [
+               {
+                "text": {
+                 "content": "Christmas Forever"
+                }
+               }
+              ]
+             },
+             {
+              "metadataParts": [
+               {
+                "text": {
+                 "content": "5.3K"
+                },
+                "accessibilityLabel": "5.3 thousand views",
+                "leadingIcon": {
+                 "name": "PLAY_ARROW_OUTLINED",
+                 "height": 12,
+                 "width": 12,
+                 "marginEndToken": {
+                  "spacing": 2
+                 }
+                }
+               },
+               {
+                "text": {
+                 "content": "Streamed 2h ago"
+                },
+                "accessibilityLabel": "Streamed 2 hours ago"
+               }
+              ]
+             },
+             {
+              "badges": [
+               {
+                "badgeViewModel": {
+                 "badgeText": "New",
+                 "badgeStyle": "BADGE_DEFAULT"
+                }
+               }
+              ]
+             }
+            ],
+            "delimiter": " "
+           }
+          }
+         }
+        },
+        "contentId": "fFOnTjYpQ9s",
+        "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+        "themedPalette": {
+         "lightThemePalette": {
+          "baseBackground": 4294963696,
+          "raisedBackground": 4294963696,
+          "additiveBackground": 568345134,
+          "textPrimary": 4282124803,
+          "textSecondary": 4288028947,
+          "outline": 861540359,
+          "keyLight": 4294221717,
+          "collectionStack": 4293619809,
+          "invertedBackground": 4288028947,
+          "textPrimaryInverse": 4294963696,
+          "textDisabled": 2136608775,
+          "dropShadow": 434127406,
+          "cardOutline": 182469166,
+          "overlayBackground": 3426486787,
+          "overlayTextPrimary": 4294963696,
+          "solidWash": 4284092423,
+          "solidRim": 4282124803,
+          "overlaySolidWash": 4294828509,
+          "overlaySolidRim": 4294963696,
+          "tonalWash": 2583687664,
+          "tonalRim": 202310144,
+          "overlayTonalWash": 436204016,
+          "overlayTonalRim": 436204016,
+          "outlineRim": 1280970759,
+          "overlayOutlineRim": 872138689,
+          "solidWashInverse": 4294690753,
+          "solidRimInverse": 2147344861,
+          "tonalWashInverse": 654307824,
+          "tonalRimInverse": 654172637,
+          "outlineRimInverse": 654307824,
+          "solidBackground": 4284092423,
+          "solidBackgroundInverse": 4293619809,
+          "tonalBackground": 871067745,
+          "tonalBackgroundInverse": 435931073,
+          "outlineInverse": 872276445,
+          "directionalLightStopPrimary": 4294828509,
+          "directionalLightStopSecondary": 4294963696,
+          "primary": 4279173632,
+          "filledStateLayer": 4282124803,
+          "tonalTouchLight": 4294963696,
+          "tonalHoverLight": 3439190493,
+          "tonalStateLayer": 420413952,
+          "overlayDisabledContainer": 872138689,
+          "overlayTonalTouchLight": 1291706845,
+          "overlayTonalHoverLight": 1291706845,
+          "overlayTonalStateLayer": 436204016,
+          "disabledContainer": 420413952,
+          "filledTouchLight": 4288028947,
+          "filledHoverLight": 4286060813,
+          "onOverlayDisabledContainer": 2583687664,
+          "overlayTonalContainer": 2583552477,
+          "overlayOutline": 872411632,
+          "onFilledContainer": 4294963696,
+          "filledContainer": 4280157185,
+          "tonalContainer": 641468931,
+          "overlayPrimary": 4294963696,
+          "onOverlayFilledContainer": 4279173632,
+          "overlayFilledTouchLight": 4294963696,
+          "overlayFilledHoverLight": 4294828509,
+          "overlayFilledStateLayer": 4294221717,
+          "overlayFilledContainer": 4294690753,
+          "onDisabledContainer": 1712259584,
+          "temporaryOutline": 861540359
+         },
+         "darkThemePalette": {
+          "baseBackground": 4280157185,
+          "raisedBackground": 4282124803,
+          "additiveBackground": 736117294,
+          "textPrimary": 4294828509,
+          "textSecondary": 4294221717,
+          "outline": 1073465281,
+          "keyLight": 4286060813,
+          "collectionStack": 4288028947,
+          "invertedBackground": 4293754995,
+          "textPrimaryInverse": 4280157185,
+          "textDisabled": 2147207105,
+          "dropShadow": 434127406,
+          "cardOutline": 182469166,
+          "overlayBackground": 3426486787,
+          "overlayTextPrimary": 4294963696,
+          "solidWash": 4294828509,
+          "solidRim": 4294963696,
+          "overlaySolidWash": 4294828509,
+          "overlaySolidRim": 4294963696,
+          "tonalWash": 217827265,
+          "tonalRim": 218100208,
+          "overlayTonalWash": 436204016,
+          "overlayTonalRim": 436204016,
+          "outlineRim": 872138689,
+          "overlayOutlineRim": 872138689,
+          "solidWashInverse": 4288028947,
+          "solidRimInverse": 872138689,
+          "tonalWashInverse": 872411632,
+          "tonalRimInverse": 871669653,
+          "outlineRimInverse": 1291842032,
+          "solidBackground": 4293619809,
+          "solidBackgroundInverse": 4284092423,
+          "tonalBackground": 435931073,
+          "tonalBackgroundInverse": 871067745,
+          "outlineInverse": 861540359,
+          "directionalLightStopPrimary": 4282124803,
+          "directionalLightStopSecondary": 4280157185,
+          "primary": 4294963696,
+          "filledStateLayer": 4294221717,
+          "tonalTouchLight": 1073603037,
+          "tonalHoverLight": 654172637,
+          "tonalStateLayer": 436204016,
+          "overlayDisabledContainer": 872138689,
+          "overlayTonalTouchLight": 1291706845,
+          "overlayTonalHoverLight": 1291706845,
+          "overlayTonalStateLayer": 436204016,
+          "disabledContainer": 436204016,
+          "filledTouchLight": 4294963696,
+          "filledHoverLight": 4294828509,
+          "onOverlayDisabledContainer": 2583687664,
+          "overlayTonalContainer": 2583552477,
+          "overlayOutline": 872411632,
+          "onFilledContainer": 4279173632,
+          "filledContainer": 4294690753,
+          "tonalContainer": 435931073,
+          "overlayPrimary": 4294963696,
+          "onOverlayFilledContainer": 4279173632,
+          "overlayFilledTouchLight": 4294963696,
+          "overlayFilledHoverLight": 4294828509,
+          "overlayFilledStateLayer": 4294221717,
+          "overlayFilledContainer": 4294690753,
+          "onDisabledContainer": 1728049648,
+          "temporaryOutline": 872138689
+         }
+        },
+        "rendererContext": {
+         "loggingContext": {},
+         "commandContext": {
+          "onTap": {
+           "innertubeCommand": {
+            "clickTrackingParams": "CL4BENTEDBgCIhMI-r7c0fDVmAMV_e7jBx2ETwIpMgdyZWxhdGVkSMS7ga29mI6GdZoBBQgBEPgdygEEIXCqvA==",
+            "commandMetadata": {
+             "webCommandMetadata": {
+              "url": "/watch?v=fFOnTjYpQ9s",
+              "webPageType": "WEB_PAGE_TYPE_WATCH",
+              "rootVe": 3832
+             }
+            },
+            "watchEndpoint": {
+             "videoId": "fFOnTjYpQ9s",
+             "nofollow": true
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "continuationItemRenderer": {
+        "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+        "continuationEndpoint": {
+         "clickTrackingParams": "CGcQqTAiEwj6vtzR8NWYAxX97uMHHYRPAinKAQQhcKq8",
+         "commandMetadata": {
+          "webCommandMetadata": {
+           "sendPost": true,
+           "apiUrl": "/youtubei/v1/next"
+          }
+         },
+         "continuationCommand": {
+          "token": "CBQSDRILZFF3NHc5V2dYY1EYACq6DU1nb0kzY3FxeFpHN3RfWncyczZMNnd6NENRcjFDUW9EOGo0QUNnN0NQZ3NJNDdTeGd1YmV5cF93QVFvTndqNEtDS3p6MXBqRHE5LWpiQW9Od2o0S0NJUGxqY0szeUxyc1JRb093ajRMQ0ozLXBxQ0J5NlhtLXdFS0RjSS1DZ2lycVpyRjN0dmtnd1VLRGNJLUNnaXdqZUswenFHWHZCc0tEc0ktQ3dqeTI4cnR4TXFDNi04QkNnM0NQZ29JbGVMMGxzanowTklLQ2czQ1Bnb0l3TE9FM0tPRHctWUtDZzdDUGdzSXFKclBoN0hOeThpZkFRb093ajRMQ0lXY3VmNkV2OW4wM1FFS0RjSS1DZ2o2dmNlR181YVkzR1lLRHNJLUN3aWpsZlR2anF1WnY2b0JDZzNDUGdvSTdZYVk1NnVrXzY1TkNnM0NQZ29JNnFQUnlORDB6YVVCQ2czQ1Bnb0k1Znk3b2RxTXU4bHFDZzNDUGdvSWtaTEdfUEdTNi13ckNnM0NQZ29JMHI2dDBveVQyN0phQ2czQ1Bnb0lrcW5EdDVXZTFOSnlDZzdDUGdzSTRKZlB5ZmY1OUlhN0FRb053ajRLQ01pVC1xejIxTTJoS1FvTndqNEtDS19MMHBTQWtzQ0liQW9Od2o0S0NKV2hvNjZhMl9PNER3b093ajRMQ0t5eXZkMnNyYk9wbHdFS0RjSS1DZ2lROTVpSDM5R245VGtLRGNJLUNnak8wdWJIMjZpRTVWb0tEc0ktQ3dqeTB2dU5tN1R1eGQwQkNnN0NQZ3NJM0xxc2d1WGJ1TWo1QVFvTndqNEtDTXEzN3YyRnRiU2lDQW9Pd2o0TENQbm5yT3phdGRpTC1RRUtBX0ktQUFvZ2d0N3RvQW9hQ2hoVlEzVkJXRVpyWjNOM01VdzNlR0ZEWm01a05VcEtUM2NLQV9JLUFBb053ajRLQ0pldnNQTEh3cURoWFFvRDhqNEFDZzNDUGdvSWs3aU1fckhhMTl3dUNnUHlQZ0FLRGNJLUNnamJoNld4NC1ucHFYd0tBX0ktQUFvTndqNEtDTjd1ODdiWHV0MmFkZ29EOGo0QUNnN0NQZ3NJbHBQSmtvaU04TVh0QVFvRDhqNEFDZzNDUGdvSTN1TDZ6c1duOHVsdUNnUHlQZ0FLRGNJLUNnanMyY21zdjVtenF4TUtBX0ktQUFvT3dqNExDT0tzaVlEVGxNVEVqQUVLQV9JLUFBb053ajRLQ016RHllbjYwS2lST1FvRDhqNEFDZzdDUGdzSXg0R2M1T3U5a0xubkFRb0Q4ajRBQ2czQ1Bnb0l4OU8td2ZTaW9mUXRDZ1B5UGdBS0RzSS1Dd2o5NUx2TTdNWGp4b2dCQ2dQeVBnQUtEc0ktQ3dqT2t2S3B3Y0xUanVvQkNnUHlQZ0FLRHNJLUN3anRnNkdIaGFyY2k2RUJDZ1B5UGdBS0RzSS1Dd2llX3VEMnlJMjY4cTRCQ2dQeVBnQUtEY0ktQ2dqOHJyU3V5cVduc0dnS0FfSS1BQW9Pd2o0TENKU1A2ZEdfOVlHOXB3RUtBX0ktQUFvT3dqNExDSUczM0w2cmktT1ZoQUVLQV9JLUFBb093ajRMQ091Y3U3YnQySkczckFFS0FfSS1BQW9Od2o0S0NOM0txc1dSdTdmMmNCSVdBQjhoSXlVbktTc3RMekV6TlRjNU96MF9RVU5GUnhvRUNBQVFBUm9FQ0FBUUFob0VDQUFRQXhvRUNBQVFCQm9FQ0FBUUJSb0VDQUFRQmhvRUNBQVFCeG9FQ0FBUUNCb0VDQUFRQ1JvRUNBQVFDaG9FQ0FBUUN4b0VDQUFRREJvRUNBQVFEUm9FQ0FBUURob0VDQUFRRHhvRUNBQVFFQm9FQ0FBUUVSb0VDQUFRRWhvRUNBQVFFeG9FQ0FBUUZCb0VDQUFRRlJvRUNBQVFGaG9FQ0FBUUZ4b0VDQUFRR0JvRUNBQVFHUm9FQ0FBUUdob0VDQUFRR3hvRUNBQVFIQm9FQ0FBUUhSb0VDQUFRSGhvRUNCOFFJQm9FQ0NFUUlob0VDQ01RSkJvRUNDVVFKaG9FQ0NjUUtCb0VDQ2tRS2hvRUNDc1FMQm9FQ0MwUUxob0VDQzhRTUJvRUNERVFNaG9FQ0RNUU5Cb0VDRFVRTmhvRUNEY1FPQm9FQ0RrUU9ob0VDRHNRUEJvRUNEMFFQaG9FQ0Q4UVFCb0VDRUVRUWhvRUNFTVFSQm9FQ0VVUVJob0VDRWNRU0NvV0FCOGhJeVVuS1NzdEx6RXpOVGM1T3owX1FVTkZSd2oPd2F0Y2gtbmV4dC1mZWVk",
+          "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+         }
+        },
+        "button": {
+         "buttonRenderer": {
+          "style": "STYLE_SUGGESTIVE",
+          "size": "SIZE_DEFAULT",
+          "isDisabled": false,
+          "text": {
+           "runs": [
+            {
+             "text": "Show more"
+            }
+           ]
+          },
+          "command": {
+           "clickTrackingParams": "CGgQ8FsiEwj6vtzR8NWYAxX97uMHHYRPAinKAQQhcKq8",
+           "commandMetadata": {
+            "webCommandMetadata": {
+             "sendPost": true,
+             "apiUrl": "/youtubei/v1/next"
+            }
+           },
+           "continuationCommand": {
+            "token": "CBQSDRILZFF3NHc5V2dYY1EYACq6DU1nb0kzY3FxeFpHN3RfWncyczZMNnd6NENRcjFDUW9EOGo0QUNnN0NQZ3NJNDdTeGd1YmV5cF93QVFvTndqNEtDS3p6MXBqRHE5LWpiQW9Od2o0S0NJUGxqY0szeUxyc1JRb093ajRMQ0ozLXBxQ0J5NlhtLXdFS0RjSS1DZ2lycVpyRjN0dmtnd1VLRGNJLUNnaXdqZUswenFHWHZCc0tEc0ktQ3dqeTI4cnR4TXFDNi04QkNnM0NQZ29JbGVMMGxzanowTklLQ2czQ1Bnb0l3TE9FM0tPRHctWUtDZzdDUGdzSXFKclBoN0hOeThpZkFRb093ajRMQ0lXY3VmNkV2OW4wM1FFS0RjSS1DZ2o2dmNlR181YVkzR1lLRHNJLUN3aWpsZlR2anF1WnY2b0JDZzNDUGdvSTdZYVk1NnVrXzY1TkNnM0NQZ29JNnFQUnlORDB6YVVCQ2czQ1Bnb0k1Znk3b2RxTXU4bHFDZzNDUGdvSWtaTEdfUEdTNi13ckNnM0NQZ29JMHI2dDBveVQyN0phQ2czQ1Bnb0lrcW5EdDVXZTFOSnlDZzdDUGdzSTRKZlB5ZmY1OUlhN0FRb053ajRLQ01pVC1xejIxTTJoS1FvTndqNEtDS19MMHBTQWtzQ0liQW9Od2o0S0NKV2hvNjZhMl9PNER3b093ajRMQ0t5eXZkMnNyYk9wbHdFS0RjSS1DZ2lROTVpSDM5R245VGtLRGNJLUNnak8wdWJIMjZpRTVWb0tEc0ktQ3dqeTB2dU5tN1R1eGQwQkNnN0NQZ3NJM0xxc2d1WGJ1TWo1QVFvTndqNEtDTXEzN3YyRnRiU2lDQW9Pd2o0TENQbm5yT3phdGRpTC1RRUtBX0ktQUFvZ2d0N3RvQW9hQ2hoVlEzVkJXRVpyWjNOM01VdzNlR0ZEWm01a05VcEtUM2NLQV9JLUFBb053ajRLQ0pldnNQTEh3cURoWFFvRDhqNEFDZzNDUGdvSWs3aU1fckhhMTl3dUNnUHlQZ0FLRGNJLUNnamJoNld4NC1ucHFYd0tBX0ktQUFvTndqNEtDTjd1ODdiWHV0MmFkZ29EOGo0QUNnN0NQZ3NJbHBQSmtvaU04TVh0QVFvRDhqNEFDZzNDUGdvSTN1TDZ6c1duOHVsdUNnUHlQZ0FLRGNJLUNnanMyY21zdjVtenF4TUtBX0ktQUFvT3dqNExDT0tzaVlEVGxNVEVqQUVLQV9JLUFBb053ajRLQ016RHllbjYwS2lST1FvRDhqNEFDZzdDUGdzSXg0R2M1T3U5a0xubkFRb0Q4ajRBQ2czQ1Bnb0l4OU8td2ZTaW9mUXRDZ1B5UGdBS0RzSS1Dd2o5NUx2TTdNWGp4b2dCQ2dQeVBnQUtEc0ktQ3dqT2t2S3B3Y0xUanVvQkNnUHlQZ0FLRHNJLUN3anRnNkdIaGFyY2k2RUJDZ1B5UGdBS0RzSS1Dd2llX3VEMnlJMjY4cTRCQ2dQeVBnQUtEY0ktQ2dqOHJyU3V5cVduc0dnS0FfSS1BQW9Pd2o0TENKU1A2ZEdfOVlHOXB3RUtBX0ktQUFvT3dqNExDSUczM0w2cmktT1ZoQUVLQV9JLUFBb093ajRMQ091Y3U3YnQySkczckFFS0FfSS1BQW9Od2o0S0NOM0txc1dSdTdmMmNCSVdBQjhoSXlVbktTc3RMekV6TlRjNU96MF9RVU5GUnhvRUNBQVFBUm9FQ0FBUUFob0VDQUFRQXhvRUNBQVFCQm9FQ0FBUUJSb0VDQUFRQmhvRUNBQVFCeG9FQ0FBUUNCb0VDQUFRQ1JvRUNBQVFDaG9FQ0FBUUN4b0VDQUFRREJvRUNBQVFEUm9FQ0FBUURob0VDQUFRRHhvRUNBQVFFQm9FQ0FBUUVSb0VDQUFRRWhvRUNBQVFFeG9FQ0FBUUZCb0VDQUFRRlJvRUNBQVFGaG9FQ0FBUUZ4b0VDQUFRR0JvRUNBQVFHUm9FQ0FBUUdob0VDQUFRR3hvRUNBQVFIQm9FQ0FBUUhSb0VDQUFRSGhvRUNCOFFJQm9FQ0NFUUlob0VDQ01RSkJvRUNDVVFKaG9FQ0NjUUtCb0VDQ2tRS2hvRUNDc1FMQm9FQ0MwUUxob0VDQzhRTUJvRUNERVFNaG9FQ0RNUU5Cb0VDRFVRTmhvRUNEY1FPQm9FQ0RrUU9ob0VDRHNRUEJvRUNEMFFQaG9FQ0Q4UVFCb0VDRUVRUWhvRUNFTVFSQm9FQ0VVUVJob0VDRWNRU0NvV0FCOGhJeVVuS1NzdEx6RXpOVGM1T3owX1FVTkZSd2oPd2F0Y2gtbmV4dC1mZWVk",
+            "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -41,6 +41,8 @@ namespace Marquee {
                 Path.build_filename (Environment.get_user_data_dir (), "marquee", "engine"),
                 Path.build_filename (Environment.get_user_cache_dir (), "marquee")
             );
+            var account = new Account (Path.build_filename (Environment.get_user_data_dir (), "marquee", "account"));
+            engine.account = account;
             var sandboxed = FileUtils.test ("/.flatpak-info", EXISTS);
             policy = new ParentalControlService (
                 store, (uint32) Posix.getuid (),
@@ -49,14 +51,16 @@ namespace Marquee {
             );
             notify["screensaver-active"].connect (() => policy.set_screen_locked (screensaver_active));
 
-            open_window.begin (store, engine);
+            open_window.begin (store, engine, account);
         }
 
         /* The window comes up once the rules are known, so nothing is shown under the wrong ones */
-        private async void open_window (AllowlistStore store, YtDlpManager engine) {
+        private async void open_window (AllowlistStore store, YtDlpManager engine, Account account) {
             hold ();
             yield policy.start ();
-            var window = new MainWindow (this, store, engine, policy, new ActivityClient ());
+            var activity = new ActivityClient ();
+            var suggestions = new Suggestions (engine, new Related (), activity);
+            var window = new MainWindow (this, store, engine, policy, activity, account, suggestions);
             var settings = new Settings (Config.APP_ID);
             settings.bind ("window-width", window, "default-width", DEFAULT);
             settings.bind ("window-height", window, "default-height", DEFAULT);

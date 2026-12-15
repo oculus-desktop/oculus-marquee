@@ -155,6 +155,40 @@ private async void scenario () throws Error {
     FileUtils.get_contents (engine.engine_path + ".args", out arguments);
     assert (arguments.has_suffix ("\n--\nytsearch5:--exec rm\n"));
 
+    // Nothing carries an account's cookies unless it asks to, and nothing asks while signed out
+    yield engine.resolve (link, false);
+    FileUtils.get_contents (engine.engine_path + ".args", out arguments);
+    assert (arguments.contains ("\n--no-cookies\n") && !arguments.contains ("--cookies"));
+    var login = new Account (Path.build_filename (directory, "account"));
+    engine.account = login;
+    try {
+        yield engine.feed (10, false);
+        assert_not_reached ();
+    } catch (EngineError.UNAVAILABLE e) {
+    }
+    login.store (".youtube.com\tTRUE\t/\tTRUE\t0\tSAPISID\tx\n");
+    var feed = yield engine.feed (10, true);
+    assert (feed.length == 1 && feed[0].id == "dQw4w9WgXcQ");
+    FileUtils.get_contents (engine.engine_path + ".args", out arguments);
+    assert (arguments.contains ("\n--cookies\n" + login.cookie_file + "\n") && !arguments.contains ("--no-cookies\n"));
+    assert (arguments.contains ("\n--playlist-end\n10\n") && arguments.has_suffix ("\n--\n:ytrec\n"));
+    assert (arguments.contains ("\nYouTube-Restrict:Strict\n"));
+    // Searching and playing go on without them even when signed in
+    yield engine.resolve (link, false);
+    FileUtils.get_contents (engine.engine_path + ".args", out arguments);
+    assert (arguments.contains ("\n--no-cookies\n") && !arguments.contains ("--cookies"));
+    // Telling YouTube about a watched video: nothing is downloaded
+    yield engine.mark_watched (link, false);
+    FileUtils.get_contents (engine.engine_path + ".args", out arguments);
+    assert (arguments.contains ("\n--simulate\n--mark-watched\n"));
+    assert (arguments.contains ("\n--cookies\n") && arguments.has_suffix ("\n--\n" + link.url + "\n"));
+    // Signed out again: not even run
+    login.sign_out ();
+    FileUtils.unlink (engine.engine_path + ".args");
+    yield engine.mark_watched (link, false);
+    assert (!FileUtils.test (engine.engine_path + ".args", EXISTS));
+    engine.account = null;
+
     try {
         yield engine.resolve (Link.parse ("youtu.be/fail0000000"), false);
         assert_not_reached ();

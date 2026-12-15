@@ -7,8 +7,10 @@
   <summary>Watch YouTube channels, safely if you like</summary>
   <description>
     <p>
-      Search YouTube and follow channels and playlists without comments, recommendations or a way out to the web.
-      Where the account has parental controls, Marquee follows them: it can be limited to channels a parent approved.
+      Search YouTube, follow channels and playlists, and sign in to your YouTube account for suggestions, without
+      comments or a way out to the web.
+      Where the account has parental controls, Marquee follows them: it can be limited to channels a parent approved,
+      and then it suggests nothing.
     </p>
     <p>Marquee is not made or endorsed by YouTube or Google.</p>
   </description>
@@ -21,6 +23,11 @@
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
   <releases>
+    <release version="0.2.0" date="2026-12-15">
+      <description>
+        <p>Sign in to YouTube, and a For You page of suggestions.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-14">
       <description>
         <p>First version.</p>

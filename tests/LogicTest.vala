@@ -196,6 +196,139 @@ void quality () {
     assert (Quality.with_height (list, 720).length == 3);
 }
 
+private Watched seen (string id, string title, string source, int64 time) {
+    return new Watched () { url = "https://www.youtube.com/watch?v=" + id, title = title, source = source, time = time };
+}
+
+private Video clip (string id) {
+    return new Video () { id = id, title = id };
+}
+
+private void suggestions () {
+    // A title becomes a few words to search for
+    assert (Recommender.search_term ("Earth, Wind & Fire - Let's Groove (Official HD Video) [4K]")
+            == "Earth Wind Fire Let's Groove");
+    assert (Recommender.search_term ("a b c d e f g h") == "a b c d e f g");
+    assert (Recommender.search_term ("(only brackets)") == "");
+
+    var now = 100 * 24 * 60 * 60;
+    var day = 24 * 60 * 60;
+    var history = new GenericArray<Watched> ();
+    history.add (seen ("aaaaaaaaaaa", "First", "A", now));
+    history.add (seen ("bbbbbbbbbbb", "Second", "B", now - 1));
+    history.add (seen ("aaaaaaaaaaa", "First again", "A", now - 2));
+    history.add (new Watched () { url = "https://example.com/page", title = "https://example.com/page", source = "", time = now });
+    for (var i = 0; i < 5; i++) {
+        history.add (seen ("ccccccccccc", "Old one", "C", now - 30 * day));
+    }
+
+    // Recent first, each once, and only videos
+    var recent = Recommender.recent_videos (history, 5);
+    assert (recent.length == 3 && recent[0] == "aaaaaaaaaaa" && recent[1] == "bbbbbbbbbbb" && recent[2] == "ccccccccccc");
+    assert (Recommender.recent_videos (history, 1).length == 1);
+
+    // Two views today outweigh five a month ago, and a week halves a view
+    var top = Recommender.top_channels (history, now, 3);
+    assert (top.length == 3 && top[0] == "A" && top[1] == "B" && top[2] == "C");
+    assert (Recommender.top_channels (history, now, 1).length == 1);
+    assert (Recommender.top_channels (new GenericArray<Watched> (), now, 3).length == 0);
+
+    // Terms skip the addresses that stood in for titles
+    var terms = Recommender.recent_terms (history, 5);
+    assert (terms.length == 4 && terms[0] == "First" && !("https example com page" in terms));
+
+    // Lists in turn, no repeats, nothing already watched, no more than asked
+    var one = new GenericArray<Video> ();
+    one.add (clip ("aaaaaaaaaaa"));
+    one.add (clip ("ddddddddddd"));
+    one.add (clip ("eeeeeeeeeee"));
+    var two = new GenericArray<Video> ();
+    two.add (clip ("ddddddddddd"));
+    two.add (clip ("fffffffffff"));
+    two.add (clip ("ggggggggggg"));
+    var lists = new GenericArray<GenericArray<Video>> ();
+    lists.add (one);
+    lists.add (two);
+    var merged = Recommender.merge (lists, history);
+    // aaaaaaaaaaa was watched
+    assert (merged.length == 4);
+    assert (merged[0].id == "ddddddddddd" && merged[1].id == "fffffffffff" && merged[2].id == "eeeeeeeeeee"
+            && merged[3].id == "ggggggggggg");
+    assert (Recommender.merge (lists, history, 2).length == 2);
+}
+
+private void up_next () throws Error {
+    var path = Path.build_filename (Environment.get_variable ("MARQUEE_FIXTURES") ?? "fixtures", "next.json");
+    string text;
+    FileUtils.get_contents (path, out text);
+    var videos = Related.parse (text);
+    // Three videos; the marker for more is not one
+    assert (videos.length == 3);
+    assert (videos[0].id == "XcKCFH5MF5c" && videos[0].title.has_prefix ("Cozy Christmas"));
+    assert (videos[0].duration == 3 * 3600 + 6 * 60 + 50 && !videos[0].is_live);
+    assert (videos[1].id == "Lrle0x_DHBM" && videos[1].channel == "Earth Wind & Fire");
+    assert (videos[1].channel_id == "UCztiH7D-fHwsMyUF8r15vsQ" && videos[1].duration == 236);
+
+    var live = """{"contents":{"twoColumnWatchNextResults":{"secondaryResults":{"secondaryResults":{"results":["""
+               + """{"lockupViewModel":{"contentType":"LOCKUP_CONTENT_TYPE_VIDEO","contentId":"aaaaaaaaaaa","""
+               + """"contentImage":{"thumbnailViewModel":{"overlays":[{"thumbnailBottomOverlayViewModel":{"badges":["""
+               + """{"thumbnailBadgeViewModel":{"text":"LIVE","badgeStyle":"THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE"}}]}}]}},"""
+               + """"metadata":{"lockupMetadataViewModel":{"title":{"content":"Live thing"}}}}},"""
+               + """{"lockupViewModel":{"contentType":"LOCKUP_CONTENT_TYPE_PLAYLIST","contentId":"PLxxxxxxxxxx"}},"""
+               + """{"lockupViewModel":{"contentType":"LOCKUP_CONTENT_TYPE_VIDEO","contentId":"short","""
+               + """"metadata":{"lockupMetadataViewModel":{"title":{"content":"Not an ID"}}}}}]}}}}}""";
+    var found = Related.parse (live);
+    assert (found.length == 1 && found[0].is_live && found[0].title == "Live thing");
+
+    // Answers that aren't what was expected are errors, not empty lists
+    try {
+        Related.parse ("{}");
+        assert_not_reached ();
+    } catch (IOError e) {
+    }
+    try {
+        Related.parse ("not json");
+        assert_not_reached ();
+    } catch (Error e) {
+    }
+    assert (Related.seconds_of ("1:03:03") == 3783 && Related.seconds_of ("LIVE") == 0 && Related.seconds_of ("") == 0);
+}
+
+private void account () throws Error {
+    assert (Account.trusted_host ("accounts.google.com") && Account.trusted_host ("www.youtube.com"));
+    assert (Account.trusted_host ("accounts.google.co.uk") && Account.trusted_host ("lh3.googleusercontent.com"));
+    assert (!Account.trusted_host ("evil.example") && !Account.trusted_host ("notgoogle.com"));
+    assert (!Account.trusted_host ("google.com.evil.example") && !Account.trusted_host ("youtube.com.evil.org"));
+    assert (Account.wanted_domain (".youtube.com") && Account.wanted_domain (".google.com"));
+    assert (!Account.wanted_domain (".example.com"));
+    assert (Account.has_login ({ "NID", "SAPISID" }) && !Account.has_login ({ "NID", "CONSENT" }));
+
+    assert (Account.cookie_line (".youtube.com", "/", true, true, 1893456000, "SID", "abc")
+            == "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1893456000\tSID\tabc\n");
+    assert (Account.cookie_line ("www.youtube.com", "/", false, false, 0, "A", "b")
+            == "www.youtube.com\tFALSE\t/\tFALSE\t0\tA\tb\n");
+    // A value that would start another line is refused
+    assert (Account.cookie_line (".youtube.com", "/", true, false, 0, "A", "b\n.evil.example\tTRUE") == "");
+
+    var directory = Path.build_filename (DirUtils.make_tmp ("marquee-XXXXXX"), "account");
+    var account = new Account (directory);
+    var changes = 0;
+    account.changed.connect (() => changes++);
+    assert (!account.signed_in);
+    account.store ("x\n");
+    assert (account.signed_in && changes == 1);
+    Posix.Stat info;
+    Posix.stat (account.cookie_file, out info);
+    assert ((info.st_mode & 0777) == 0600);
+    string kept;
+    FileUtils.get_contents (account.cookie_file, out kept);
+    assert (kept == "# Netscape HTTP Cookie File\nx\n");
+    account.sign_out ();
+    assert (!account.signed_in && changes == 2);
+    account.sign_out ();
+    assert (changes == 2);
+}
+
 public static int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/links", links);
@@ -203,5 +336,20 @@ public static int main (string[] args) {
     Test.add_func ("/channel-list", channel_list);
     Test.add_func ("/engine-answers", answers);
     Test.add_func ("/quality", quality);
+    Test.add_func ("/suggestions", suggestions);
+    Test.add_func ("/up-next", () => {
+        try {
+            up_next ();
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+    });
+    Test.add_func ("/account", () => {
+        try {
+            account ();
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+    });
     return Test.run ();
 }

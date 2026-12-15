@@ -40,6 +40,12 @@ namespace Marquee {
         private bool updating = false;
         private Error? update_error = null;
         private signal void update_done ();
+        /* yt-dlp rewrites the cookie file as it goes, so only one run at a time may hold it */
+        private bool cookies_busy = false;
+        private signal void cookies_free ();
+
+        /* The signed-in account, for the few things that need one. Everything else runs without it. */
+        public Account? account = null;
 
         /* What is being fetched, while a tool is missing */
         public signal void status (string message);
@@ -317,14 +323,59 @@ namespace Marquee {
             yield process.wait_check_async (cancellable);
         }
 
-        /* Runs yt-dlp. @url is only ever a canonical address or a search made here. */
-        private async string run (string[] options, string url, bool strict, Cancellable? cancellable) throws Error {
-            string[] arguments = {
-                engine_path, "--ignore-config", "--no-warnings", "--no-cookies", "--no-cookies-from-browser",
+        /* Runs yt-dlp. @url is only ever a canonical address, a search or the home page, all made here. With @cookies
+         * the account's are presented to YouTube; otherwise none are. */
+        private async string run (string[] options, string url, bool strict, Cancellable? cancellable,
+                                  bool cookies = false) throws Error {
+            if (!cookies) {
+                return yield spawn (options, url, strict, cancellable, false);
+            }
+            if (account == null || !account.signed_in) {
+                throw new EngineError.UNAVAILABLE (_("Not signed in to YouTube"));
+            }
+            while (cookies_busy) {
+                ulong id = cookies_free.connect (() => run.callback ());
+                yield;
+                disconnect (id);
+                if (cancellable != null) {
+                    cancellable.set_error_if_cancelled ();
+                }
+            }
+            cookies_busy = true;
+            try {
+                return yield spawn (options, url, strict, cancellable, true);
+            } finally {
+                release_cookies ();
+            }
+        }
+
+        private void release_cookies () {
+            cookies_busy = false;
+            // After this one returns, so that whoever waits runs from the main loop
+            Idle.add (() => {
+                cookies_free ();
+                return Source.REMOVE;
+            });
+        }
+
+        private async string spawn (string[] options, string url, bool strict, Cancellable? cancellable,
+                                    bool cookies) throws Error {
+            string[] arguments = { engine_path, "--ignore-config", "--no-warnings" };
+            if (cookies) {
+                arguments += "--cookies";
+                arguments += account.cookie_file;
+            } else {
+                arguments += "--no-cookies";
+            }
+            string[] fixed = {
+                "--no-cookies-from-browser",
                 "--cache-dir", Path.build_filename (cache, "yt-dlp"),
                 "--js-runtimes", "deno:" + runtime_path,
                 "--socket-timeout", "20"
             };
+            foreach (unowned var option in fixed) {
+                arguments += option;
+            }
             foreach (unowned var option in options) {
                 arguments += option;
             }
@@ -413,6 +464,31 @@ namespace Marquee {
             string[] options = { "--flat-playlist", "-j" };
             var query = "ytsearch%u:%s".printf (max, term.strip ());
             return parse_entries (yield run (options, query, strict, cancellable));
+        }
+
+        /* YouTube's home page for the signed-in account: what it would suggest, from what that account has watched */
+        public async GenericArray<Video> feed (uint max, bool strict, Cancellable? cancellable = null) throws Error {
+            if (account == null || !account.signed_in) {
+                throw new EngineError.UNAVAILABLE (_("Not signed in to YouTube"));
+            }
+            yield ensure (false, cancellable);
+            string[] options = { "--flat-playlist", "-j", "--playlist-end", max.to_string () };
+            return parse_entries (yield run (options, ":ytrec", strict, cancellable, true));
+        }
+
+        /* Tells YouTube a video was watched, so that what it suggests next takes it into account. Nothing is
+         * downloaded, and a failure is of no importance to anyone. */
+        public async void mark_watched (Link link, bool strict, Cancellable? cancellable = null) {
+            if (link.kind != VIDEO || account == null || !account.signed_in) {
+                return;
+            }
+            try {
+                yield ensure (false, cancellable);
+                string[] options = { "--no-playlist", "--simulate", "--mark-watched", "--quiet" };
+                yield run (options, link.url, strict, cancellable, true);
+            } catch (Error e) {
+                debug ("Not marked as watched: %s", e.message);
+            }
         }
 
         /* The channel or playlist behind an address */
