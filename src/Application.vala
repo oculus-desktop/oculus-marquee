@@ -4,7 +4,9 @@
  */
 
 namespace Marquee {
-    public class Application : Adw.Application {
+    /* A plain Gtk.Application on purpose: Adw.Application would start libadwaita, whose stylesheet replaces the system's.
+     * libadwaita's widgets are still used, under Granite.init. */
+    public class Application : Gtk.Application {
         private ParentalControlService? policy = null;
 
         public Application () {
@@ -50,6 +52,10 @@ namespace Marquee {
             hold ();
             yield policy.start ();
             var window = new MainWindow (this, store, engine, policy, new ActivityClient ());
+            var settings = new Settings (Config.APP_ID);
+            settings.bind ("window-width", window, "default-width", DEFAULT);
+            settings.bind ("window-height", window, "default-height", DEFAULT);
+            settings.bind ("window-maximized", window, "maximized", DEFAULT);
             window.present ();
             release ();
 

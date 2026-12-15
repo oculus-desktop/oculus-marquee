@@ -4,6 +4,10 @@ resources = gnome.compile_resources(
 )
 
 install_data(
+    app_id + '.gschema.xml',
+    install_dir: get_option('datadir') / 'glib-2.0' / 'schemas'
+)
+install_data(
     app_id + '.desktop',
     install_dir: get_option('datadir') / 'applications'
 )

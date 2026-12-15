@@ -13,7 +13,8 @@ ui_sources = files(
     'HistoryView.vala',
     'MainWindow.vala',
     'ThumbnailLoader.vala',
-    'VideoPlayerView.vala'
+    'VideoPlayerView.vala',
+    'ViewHeader.vala'
 )
 
 logic_deps = [

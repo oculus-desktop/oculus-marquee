@@ -31,13 +31,12 @@
     font-feature-settings: "tnum";
 }
 
-/* Granite's styling leaves libadwaita's suggested button white on white: give it its accent fill back */
-button.suggested-action {
-    background-image: none;
-    background-color: var(--accent-bg-color);
-    color: var(--accent-fg-color);
+.video-title {
+    font-weight: 600;
 }
 
-button.suggested-action:hover {
-    background-color: color-mix(in srgb, var(--accent-bg-color) 90%, currentColor);
+/* The stylesheet draws a toast's action as a light button but leaves its text white */
+.osd button.text-button,
+.osd button.text-button label {
+    color: #333;
 }

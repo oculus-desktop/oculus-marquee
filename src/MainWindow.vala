@@ -15,9 +15,15 @@ namespace Marquee {
         private ThumbnailLoader thumbnails = new ThumbnailLoader ();
         private Authorization authorization = new Authorization ();
 
-        private Adw.ToastOverlay toasts = new Adw.ToastOverlay ();
+        private Gtk.Overlay toasts = new Gtk.Overlay ();
+        private Granite.Toast notice = new Granite.Toast ("");
+        private Gtk.Window? dialog = null;
+        /* The channel last taken off the list, while it can still be put back */
+        private Channel? removed = null;
+        private SimpleAction undo_action = new SimpleAction ("undo", null);
+        private Granite.BackButton player_back = new Granite.BackButton ("");
         private Gtk.Stack screens = new Gtk.Stack ();
-        private Adw.StatusPage blocked_page = new Adw.StatusPage ();
+        private Granite.Placeholder blocked_page = new Granite.Placeholder ("");
         private Adw.NavigationView navigation = new Adw.NavigationView ();
         private Adw.NavigationPage player_page;
         private VideoPlayerView player;
@@ -26,9 +32,11 @@ namespace Marquee {
         private Gtk.ScrolledWindow pill_scroller;
         private Gtk.Box pills = new Gtk.Box (HORIZONTAL, 6);
         private Gtk.Stack views = new Gtk.Stack ();
-        private Adw.StatusPage message_page = new Adw.StatusPage ();
-        private Gtk.Box message_buttons = new Gtk.Box (HORIZONTAL, 12) { halign = CENTER };
-        private Gtk.Label heading = new Gtk.Label ("") { xalign = 0, hexpand = true, ellipsize = END };
+        private Adw.Bin message_bin = new Adw.Bin ();
+        private Granite.Placeholder message_page;
+        private Granite.HeaderLabel heading = new Granite.HeaderLabel ("") {
+            hexpand = true, ellipsize = END, size = H2
+        };
         private Gtk.Button unfollow_button = new Gtk.Button ();
         private Gtk.FlowBox grid;
 
@@ -43,7 +51,7 @@ namespace Marquee {
         private HashTable<string, string> playlist_of = new HashTable<string, string> (str_hash, str_equal);
         private Mode last_mode;
 
-        public MainWindow (Adw.Application app, AllowlistStore store, YtDlpManager engine,
+        public MainWindow (Gtk.Application app, AllowlistStore store, YtDlpManager engine,
                            ParentalControlService policy, ActivityClient activity) {
             Object (application: app, title: _("Marquee"), default_width: 1100, default_height: 740);
             this.store = store;
@@ -54,6 +62,7 @@ namespace Marquee {
             height_request = 360;
 
             build ();
+            add_shortcuts (app);
             last_mode = policy.mode;
             policy.changed.connect (on_policy);
             store.changed.connect (on_channels);
@@ -63,33 +72,116 @@ namespace Marquee {
         }
 
         private void toast (string text) {
-            toasts.add_toast (new Adw.Toast (text) { use_markup = false });
+            forget_removed ();
+            notice.title = text;
+            notice.send_notification ();
         }
 
-        private static Gtk.Button header_button (string icon, string label) {
-            var button = new Gtk.Button.from_icon_name (icon) { tooltip_text = label };
+        /* Removing is done at once and can be taken back, rather than asked about first */
+        private void offer_undo (Channel channel) {
+            removed = channel;
+            undo_action.set_enabled (true);
+            notice.title = _("“%s” was removed").printf (channel.title);
+            notice.set_default_action (_("Undo"));
+            notice.send_notification ();
+        }
+
+        private void forget_removed () {
+            removed = null;
+            undo_action.set_enabled (false);
+            notice.set_default_action (null);
+        }
+
+        private void undo () {
+            var channel = removed;
+            if (channel != null) {
+                forget_removed ();
+                notice.withdraw ();
+                follow.begin (channel, true);
+            }
+        }
+
+        private bool browsing () {
+            return screens.visible_child_name == "app" && navigation.visible_page != null
+                   && navigation.visible_page.tag == "browse";
+        }
+
+        private void add_shortcuts (Gtk.Application app) {
+            var open = new SimpleAction ("open-link", null);
+            open.activate.connect (() => {
+                if (browsing ()) {
+                    ask_link ();
+                }
+            });
+            var history = new SimpleAction ("history", null);
+            history.activate.connect (() => {
+                if (browsing ()) {
+                    show_history ();
+                }
+            });
+            var search = new SimpleAction ("search", null);
+            search.activate.connect (() => {
+                if (browsing () && search_entry.visible) {
+                    search_entry.grab_focus ();
+                }
+            });
+            // Disabled unless there is something to put back, so that entries keep their own undo
+            undo_action.set_enabled (false);
+            undo_action.activate.connect (undo);
+            add_action (open);
+            add_action (history);
+            add_action (search);
+            add_action (undo_action);
+            app.set_accels_for_action ("win.open-link", { "<Control>o" });
+            app.set_accels_for_action ("win.history", { "<Control>h" });
+            app.set_accels_for_action ("win.search", { "<Control>f" });
+            app.set_accels_for_action ("win.undo", { "<Control>z" });
+        }
+
+        /* A toolbar button, in the system's large action icons */
+        private static Gtk.Button header_button (string icon, string label, string? accel) {
+            var button = new Gtk.Button.from_icon_name (icon) {
+                tooltip_markup = accel == null ? Markup.escape_text (label)
+                                               : Granite.markup_accel_tooltip ({ accel }, label)
+            };
+            button.add_css_class (Granite.STYLE_CLASS_LARGE_ICONS);
             button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
             return button;
         }
 
+        /* The window is named for what it shows, which is also what the window switcher lists */
+        private void retitle () {
+            var page = navigation.visible_page;
+            string? name = null;
+            if (page == player_page || (page != null && page.tag != "browse")) {
+                name = page.title;
+            } else if (search_term != "") {
+                name = search_term;
+            } else if (current != null) {
+                name = current.title;
+            }
+            title = name ?? _("Marquee");
+        }
+
         private void build () {
-            var add = header_button ("list-add-symbolic", _("Open a YouTube Link"));
+            var add = header_button ("list-add", _("Open a YouTube link"), "<Control>o");
             add.clicked.connect (ask_link);
-            var history = header_button ("document-open-recent-symbolic", _("History"));
+            var history = header_button ("document-open-recent", _("History"), "<Control>h");
             history.clicked.connect (show_history);
-            var family = header_button ("changes-prevent-symbolic", _("Family Settings"));
+            var family = header_button ("changes-prevent", _("Family Settings"), null);
             family.clicked.connect (() => open_family.begin ());
 
             search_entry = new Gtk.SearchEntry () {
-                placeholder_text = _("Search YouTube or paste a link"), hexpand = true
+                placeholder_text = _("Search Videos or Paste a Link"), width_chars = 28, valign = CENTER
             };
             search_entry.activate.connect (on_search);
-            var header = new Adw.HeaderBar () {
-                title_widget = new Adw.Clamp () { child = search_entry, maximum_size = 460, hexpand = true }
-            };
+            search_entry.set_key_capture_widget (views);
+            var header = new Adw.HeaderBar () { show_title = false };
             header.pack_start (add);
+            // Settings last, at the very end
             header.pack_end (family);
             header.pack_end (history);
+            header.pack_end (search_entry);
 
             pill_scroller = new Gtk.ScrolledWindow () {
                 child = pills, vscrollbar_policy = NEVER, hscrollbar_policy = EXTERNAL
@@ -104,8 +196,7 @@ namespace Marquee {
             };
             grid.child_activated.connect ((child) => play_list (child.get_index ()));
 
-            heading.add_css_class ("title-2");
-            unfollow_button.add_css_class ("pill");
+            unfollow_button.valign = CENTER;
             unfollow_button.clicked.connect (() => unfollow.begin ());
             var heading_row = new Gtk.Box (HORIZONTAL, 12);
             heading_row.append (heading);
@@ -117,26 +208,31 @@ namespace Marquee {
             page.append (heading_row);
             page.append (grid);
 
-            var spinner = new Adw.StatusPage () {
-                paintable = new Adw.SpinnerPaintable (null), title = _("Loading…")
-            };
-            ((Adw.SpinnerPaintable) spinner.paintable).widget = spinner;
-            message_page.child = message_buttons;
+            var loading = new Gtk.Box (VERTICAL, 12) { halign = CENTER, valign = CENTER };
+            loading.append (new Gtk.Spinner () { spinning = true, width_request = 32, height_request = 32 });
+            loading.append (new Gtk.Label (_("Loading…")));
             views.add_named (new Gtk.ScrolledWindow () { child = page, hscrollbar_policy = NEVER }, "grid");
-            views.add_named (spinner, "loading");
-            views.add_named (message_page, "message");
+            views.add_named (loading, "loading");
+            views.add_named (new Gtk.ScrolledWindow () { child = message_bin, hscrollbar_policy = NEVER }, "message");
 
             var browse = new Adw.ToolbarView () { content = views };
             browse.add_top_bar (header);
             browse.add_top_bar (pill_scroller);
-            navigation.add (new Adw.NavigationPage.with_tag (browse, _("Marquee"), "browse"));
+            // The page's title is what back buttons leading here say
+            navigation.add (new Adw.NavigationPage.with_tag (browse, _("Videos"), "browse"));
 
             player = new VideoPlayerView (this);
             player.leave.connect (() => navigation.pop ());
             var player_view = new Adw.ToolbarView () { content = player };
             var player_header = new Adw.HeaderBar () { show_back_button = false };
+            player_back.clicked.connect (() => navigation.pop ());
+            player_header.pack_start (player_back);
             player_view.add_top_bar (player_header);
-            player_page = new Adw.NavigationPage.with_tag (player_view, _("Marquee"), "player");
+            player_page = new Adw.NavigationPage.with_tag (player_view, _("Videos"), "player");
+            player.titled.connect ((name) => {
+                player_page.title = name;
+                retitle ();
+            });
             notify["fullscreened"].connect (() => player_view.reveal_top_bars = !fullscreened);
             navigation.popped.connect ((page) => {
                 if (page == player_page) {
@@ -145,14 +241,23 @@ namespace Marquee {
                     authorization.drop.begin ();
                 }
             });
+            navigation.notify["visible-page"].connect (retitle);
 
-            var blocked = new Adw.ToolbarView () { content = blocked_page };
+            var blocked = new Adw.ToolbarView () {
+                content = new Gtk.ScrolledWindow () { child = blocked_page, hscrollbar_policy = NEVER }
+            };
             blocked.add_top_bar (new Adw.HeaderBar ());
 
             screens.add_named (navigation, "app");
             screens.add_named (blocked, "blocked");
             toasts.child = screens;
+            // Below the header bar, not over its search and buttons
+            notice.margin_top = 42;
+            toasts.add_overlay (notice);
             content = toasts;
+
+            notice.default_action.connect (undo);
+            notice.dismissed.connect ((reason) => forget_removed ());
         }
 
         /* Parental controls */
@@ -184,22 +289,22 @@ namespace Marquee {
             }
             player.stop ();
             navigation.pop_to_tag ("browse");
-            if (visible_dialog != null) {
-                visible_dialog.force_close ();
+            if (dialog != null) {
+                dialog.destroy ();
             }
             switch (block) {
                 case APP:
-                    blocked_page.icon_name = "changes-prevent-symbolic";
+                    blocked_page.icon = new ThemedIcon ("changes-prevent");
                     blocked_page.title = _("Marquee Is Turned Off");
                     blocked_page.description = _("A parent has not allowed this app for your account.");
                     break;
                 case TIME:
-                    blocked_page.icon_name = "alarm-symbolic";
+                    blocked_page.icon = new ThemedIcon ("appointment-soon");
                     blocked_page.title = _("Screen Time Is Over");
                     blocked_page.description = _("You can watch again during your screen time hours.");
                     break;
                 default:
-                    blocked_page.icon_name = "system-lock-screen-symbolic";
+                    blocked_page.icon = new ThemedIcon ("system-lock-screen");
                     blocked_page.title = _("Screen Locked");
                     blocked_page.description = _("Unlock the screen to carry on.");
                     break;
@@ -235,6 +340,7 @@ namespace Marquee {
             var view = new FamilyView (store, policy);
             view.add_link.connect (ask_link);
             view.failed.connect ((text) => toast (text));
+            view.removed.connect (offer_undo);
             navigation.push (view);
         }
 
@@ -264,13 +370,13 @@ namespace Marquee {
                     active = search_term == "" && current != null && current.id == channel.id
                              && current.kind == channel.kind
                 };
-                pill.add_css_class ("pill");
                 pill.clicked.connect (() => {
                     search_term = "";
                     search_entry.text = "";
                     current = channel;
                     pill.active = true;
                     show_current.begin ();
+                    retitle ();
                 });
                 if (group == null) {
                     group = pill;
@@ -279,27 +385,21 @@ namespace Marquee {
             }
             pill_scroller.visible = store.length > 0;
             show_current.begin ();
+            retitle ();
         }
 
         private void message (string icon, string title, string description) {
-            Gtk.Widget? child;
-            while ((child = message_buttons.get_first_child ()) != null) {
-                message_buttons.remove (child);
-            }
-            message_page.icon_name = icon;
-            message_page.title = title;
-            message_page.description = Markup.escape_text (description);
+            message_page = new Granite.Placeholder (title) {
+                // Read as markup, so what a server said has to be escaped
+                icon = new ThemedIcon (icon), description = Markup.escape_text (Models.sentence (description))
+            };
+            message_bin.child = message_page;
             views.visible_child_name = "message";
         }
 
-        private void message_button (string label, owned Callback action, bool suggested = false) {
-            var button = new Gtk.Button.with_label (label);
-            button.add_css_class ("pill");
-            if (suggested) {
-                button.add_css_class ("suggested-action");
-            }
+        private void message_button (string icon, string label, string description, owned Callback action) {
+            var button = message_page.append_button (new ThemedIcon (icon), label, description);
             button.clicked.connect (() => action ());
-            message_buttons.append (button);
         }
 
         private delegate void Callback ();
@@ -308,12 +408,14 @@ namespace Marquee {
             if (policy.mode == APPROVED) {
                 message (Config.APP_ID, _("Nothing to Watch Yet"),
                          _("Ask a parent to add channels and playlists for you."));
-                message_button (_("Add a Channel…"), ask_link, true);
+                message_button ("list-add", _("Add a Channel"), _("A parent's password is needed."), ask_link);
             } else {
                 message (Config.APP_ID, _("Follow Your First Channel"),
                          _("Search for something you like, or paste the address of a channel or playlist."));
-                message_button (_("Search"), () => search_entry.grab_focus ());
-                message_button (_("Paste a Link…"), ask_link, true);
+                message_button ("edit-find", _("Search"), _("Look for videos and the channels that make them."),
+                                () => search_entry.grab_focus ());
+                message_button ("edit-paste", _("Paste a Link"), _("Follow a channel or playlist by its address."),
+                                ask_link);
             }
         }
 
@@ -343,9 +445,12 @@ namespace Marquee {
                         : yield engine.list (channel, LIST_LENGTH, strict, mine);
                 } catch (Error e) {
                     if (!mine.is_cancelled ()) {
-                        message ("dialog-warning-symbolic", _("Couldn't Load Videos"), e.message);
-                        message_button (_("Try Again"), () => show_current.begin (), true);
-                        message_button (_("Update Video Engine"), () => update_and_reload.begin ());
+                        message ("dialog-warning", _("Couldn't Load Videos"), e.message);
+                        message_button ("view-refresh", _("Try Again"), _("Ask YouTube once more."),
+                                        () => show_current.begin ());
+                        message_button ("system-software-update", _("Update Video Engine"),
+                                        _("YouTube changes often; a newer version may work."),
+                                        () => update_and_reload.begin ());
                     }
                     return;
                 }
@@ -365,11 +470,12 @@ namespace Marquee {
                 }
             }
             if (shown_videos.length == 0) {
-                message ("system-search-symbolic", _("No Videos"),
+                message ("edit-find", _("No Videos"),
                          searching ? _("Nothing was found that can be watched here.")
                                    : _("There is nothing here that can be watched."));
                 if (!searching) {
-                    message_button (policy.mode == OPEN ? _("Unfollow") : _("Remove"), () => unfollow.begin ());
+                    message_button ("edit-delete", policy.mode == OPEN ? _("Unfollow") : _("Remove"),
+                                    _("Take it off your list."), () => unfollow.begin ());
                 }
                 return;
             }
@@ -415,7 +521,7 @@ namespace Marquee {
             var title = new Gtk.Label (video.title) {
                 xalign = 0, wrap = true, wrap_mode = WORD_CHAR, lines = 2, ellipsize = END, max_width_chars = 28
             };
-            title.add_css_class ("heading");
+            title.add_css_class ("video-title");
 
             // Kept to its own height, so that every thumbnail in a row has the same shape
             var box = new Gtk.Box (VERTICAL, 6) { valign = START };
@@ -423,7 +529,7 @@ namespace Marquee {
             box.append (title);
             if (video.channel != "") {
                 var channel = new Gtk.Label (video.channel) { xalign = 0, ellipsize = END, max_width_chars = 28 };
-                channel.add_css_class ("dim-label");
+                channel.add_css_class (Granite.CssClass.DIM);
                 box.append (channel);
             }
             if (offer_follow && video.channel_id != "" && !store.contains (CHANNEL, video.channel_id)) {
@@ -498,8 +604,10 @@ namespace Marquee {
             if (current == null || !yield permitted ()) {
                 return;
             }
+            var channel = current;
             try {
-                store.remove (current.kind, current.id);
+                store.remove (channel.kind, channel.id);
+                offer_undo (channel);
             } catch (Error e) {
                 toast (e.message);
             }
@@ -526,28 +634,44 @@ namespace Marquee {
                 button = button.get_next_sibling () as Gtk.ToggleButton;
             }
             show_current.begin ();
+            retitle ();
+        }
+
+        /* A question the system's way, one at a time */
+        private Granite.MessageDialog question (string title, string description, string accept) {
+            var box = new Granite.MessageDialog.with_image_from_icon_name (title, description, Config.APP_ID, CANCEL) {
+                transient_for = this, modal = true
+            };
+            var button = box.add_button (accept, Gtk.ResponseType.ACCEPT);
+            button.add_css_class (Granite.CssClass.SUGGESTED);
+            box.default_widget = button;
+            if (dialog != null) {
+                dialog.destroy ();
+            }
+            dialog = box;
+            ((Gtk.Widget) box).destroy.connect (() => dialog = null);
+            return box;
         }
 
         private void ask_link () {
             var entry = new Gtk.Entry () {
-                placeholder_text = "https://www.youtube.com/@…", activates_default = true, input_purpose = URL
+                placeholder_text = "https://www.youtube.com/@channel", activates_default = true, input_purpose = URL,
+                width_chars = 36
             };
-            var dialog = new Adw.AlertDialog (
-                _("Open a YouTube Link"), _("Paste the address of a channel, playlist or video.")
-            ) { extra_child = entry };
-            dialog.add_response ("cancel", _("Cancel"));
-            dialog.add_response ("open", _("Open"));
-            dialog.default_response = "open";
-            dialog.set_response_appearance ("open", SUGGESTED);
-            dialog.set_response_enabled ("open", false);
-            entry.changed.connect (() => dialog.set_response_enabled ("open", Link.parse (entry.text) != null));
-            dialog.response.connect ((response) => {
-                var link = response == "open" ? Link.parse (entry.text) : null;
+            var box = question (_("Open a YouTube link"), _("Paste the address of a channel, playlist or video."),
+                                _("Open"));
+            box.custom_bin.append (entry);
+            box.set_response_sensitive (Gtk.ResponseType.ACCEPT, false);
+            entry.changed.connect (() => box.set_response_sensitive (Gtk.ResponseType.ACCEPT,
+                                                                     Link.parse (entry.text) != null));
+            box.response.connect ((response) => {
+                var link = response == Gtk.ResponseType.ACCEPT ? Link.parse (entry.text) : null;
+                box.destroy ();
                 if (link != null) {
                     open_link.begin (link);
                 }
             });
-            dialog.present (this);
+            box.present ();
         }
 
         private async void open_link (Link link) {
@@ -567,21 +691,19 @@ namespace Marquee {
                 return;
             }
             var adding = policy.mode == APPROVED;
-            var dialog = new Adw.AlertDialog (
+            var box = question (
                 (adding ? _("Approve “%s”?") : _("Follow “%s”?")).printf (channel.title),
                 channel.kind == PLAYLIST ? _("This playlist will be added to your list.")
-                                         : _("This channel will be added to your list.")
+                                         : _("This channel will be added to your list."),
+                adding ? _("Approve") : _("Follow")
             );
-            dialog.add_response ("cancel", _("Cancel"));
-            dialog.add_response ("add", adding ? _("Approve") : _("Follow"));
-            dialog.set_response_appearance ("add", SUGGESTED);
-            dialog.default_response = "add";
-            dialog.response.connect ((response) => {
-                if (response == "add") {
+            box.response.connect ((response) => {
+                box.destroy ();
+                if (response == Gtk.ResponseType.ACCEPT) {
                     follow.begin (channel, true);
                 }
             });
-            dialog.present (this);
+            box.present ();
         }
 
         /* Playing */
@@ -601,6 +723,7 @@ namespace Marquee {
                 return;
             }
             if (navigation.visible_page != player_page) {
+                player_back.label = navigation.visible_page.title;
                 navigation.push (player_page);
             }
             player.allow_seek = store.allow_seek;

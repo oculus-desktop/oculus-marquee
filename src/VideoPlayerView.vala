@@ -26,9 +26,7 @@ namespace Marquee {
 
         private Gtk.Stack stack = new Gtk.Stack ();
         private Gtk.Picture picture = new Gtk.Picture () { hexpand = true, vexpand = true };
-        private Gtk.Revealer top_bar;
         private Gtk.Revealer bottom_bar;
-        private Gtk.Label title_label;
         private Gtk.Button play_button;
         private Gtk.Button back_skip;
         private Gtk.Button forward_skip;
@@ -37,7 +35,7 @@ namespace Marquee {
         private Gtk.Scale volume_bar;
         private Gtk.Button fullscreen_button;
         private Gtk.Spinner buffering_spinner = new Gtk.Spinner ();
-        private Adw.StatusPage error_page;
+        private Granite.Placeholder error_page;
         private Gtk.Button retry_button;
         private Gtk.Button engine_button;
 
@@ -79,6 +77,8 @@ namespace Marquee {
         }
 
         public signal void leave ();
+        /* What is being played, for the window's header bar */
+        public signal void titled (string title);
 
         public VideoPlayerView (VideoSource source) {
             Object (orientation: Gtk.Orientation.VERTICAL);
@@ -87,17 +87,6 @@ namespace Marquee {
 
         construct {
             add_css_class ("player");
-
-            var back = icon_button ("go-previous-symbolic", _("Back"));
-            back.clicked.connect (() => leave ());
-            title_label = new Gtk.Label ("") { ellipsize = END, xalign = 0, hexpand = true };
-            title_label.add_css_class ("title-4");
-            var top = new Gtk.Box (HORIZONTAL, 12);
-            top.add_css_class ("osd");
-            top.add_css_class ("hud");
-            top.append (back);
-            top.append (title_label);
-            top_bar = new Gtk.Revealer () { child = top, valign = START, transition_type = CROSSFADE };
 
             back_skip = icon_button ("media-seek-backward-symbolic", _("Back 10 seconds"));
             back_skip.clicked.connect (() => skip (-SKIP));
@@ -127,7 +116,7 @@ namespace Marquee {
             fullscreen_button = icon_button ("view-fullscreen-symbolic", _("Fullscreen"));
             fullscreen_button.clicked.connect (toggle_fullscreen);
 
-            var controls = new Gtk.Box (HORIZONTAL, 12);
+            var controls = new Gtk.Box (HORIZONTAL, 6);
             controls.add_css_class ("osd");
             controls.add_css_class ("hud");
             controls.append (back_skip);
@@ -148,7 +137,6 @@ namespace Marquee {
 
             var overlay = new Gtk.Overlay () { child = picture, vexpand = true };
             overlay.add_overlay (buffering_spinner);
-            overlay.add_overlay (top_bar);
             overlay.add_overlay (bottom_bar);
 
             var motion = new Gtk.EventControllerMotion ();
@@ -176,39 +164,30 @@ namespace Marquee {
             });
             overlay.add_controller (click);
 
-            var waiting = new Adw.StatusPage () {
-                paintable = new Adw.SpinnerPaintable (null),
-                title = _("Getting the video…")
-            };
-            ((Adw.SpinnerPaintable) waiting.paintable).widget = waiting;
-            var waiting_back = new Gtk.Button.with_label (_("Cancel")) { halign = CENTER };
-            waiting_back.add_css_class ("pill");
+            var waiting = new Gtk.Box (VERTICAL, 12) { halign = CENTER, valign = CENTER };
+            waiting.append (new Gtk.Spinner () { spinning = true, width_request = 32, height_request = 32 });
+            waiting.append (new Gtk.Label (_("Getting the video…")));
+            var waiting_back = new Gtk.Button.with_label (_("Cancel")) { halign = CENTER, margin_top = 12 };
             waiting_back.clicked.connect (() => leave ());
-            waiting.child = waiting_back;
+            waiting.append (waiting_back);
 
-            retry_button = new Gtk.Button.with_label (_("Try Again"));
-            retry_button.add_css_class ("pill");
-            retry_button.add_css_class ("suggested-action");
-            retry_button.clicked.connect (() => load.begin ());
-            engine_button = new Gtk.Button.with_label (_("Update Video Engine"));
-            engine_button.add_css_class ("pill");
-            engine_button.clicked.connect (() => update_engine.begin ());
-            var error_back = new Gtk.Button.with_label (_("Back"));
-            error_back.add_css_class ("pill");
-            error_back.clicked.connect (() => leave ());
-            var buttons = new Gtk.Box (HORIZONTAL, 12) { halign = CENTER };
-            buttons.append (error_back);
-            buttons.append (engine_button);
-            buttons.append (retry_button);
-            error_page = new Adw.StatusPage () {
-                icon_name = "dialog-warning-symbolic",
-                title = _("This video can't be played"),
-                child = buttons
+            error_page = new Granite.Placeholder (_("This Video Can't Be Played")) {
+                icon = new ThemedIcon ("dialog-warning")
             };
+            retry_button = error_page.append_button (new ThemedIcon ("view-refresh"), _("Try Again"),
+                                                     _("Ask YouTube once more."));
+            retry_button.clicked.connect (() => load.begin ());
+            engine_button = error_page.append_button (new ThemedIcon ("system-software-update"),
+                                                      _("Update Video Engine"),
+                                                      _("YouTube changes often; a newer version may work."));
+            engine_button.clicked.connect (() => update_engine.begin ());
+            var error_back = error_page.append_button (new ThemedIcon ("go-previous"), _("Back"),
+                                                       _("Choose something else."));
+            error_back.clicked.connect (() => leave ());
 
             stack.add_named (waiting, "waiting");
             stack.add_named (overlay, "video");
-            stack.add_named (error_page, "error");
+            stack.add_named (new Gtk.ScrolledWindow () { child = error_page, hscrollbar_policy = NEVER }, "error");
             stack.vexpand = true;
             append (stack);
 
@@ -250,7 +229,7 @@ namespace Marquee {
                     if (!window.fullscreened) {
                         return false;
                     }
-                    window.unfullscreen ();
+                    toggle_fullscreen ();
                     break;
                 default:
                     return false;
@@ -271,7 +250,6 @@ namespace Marquee {
         }
 
         private void show_hud () {
-            top_bar.reveal_child = true;
             bottom_bar.reveal_child = true;
             picture.set_cursor (null);
             if (hide_timer != 0) {
@@ -280,7 +258,6 @@ namespace Marquee {
             hide_timer = Timeout.add_seconds (HIDE_AFTER, () => {
                 hide_timer = 0;
                 if (playing) {
-                    top_bar.reveal_child = false;
                     bottom_bar.reveal_child = false;
                     picture.set_cursor_from_name ("none");
                 }
@@ -349,7 +326,7 @@ namespace Marquee {
             var video = videos[index];
             var mine = new Cancellable ();
             cancellable = mine;
-            title_label.label = video.title;
+            titled (video.title);
             stack.visible_child_name = "waiting";
 
             try {
@@ -359,7 +336,7 @@ namespace Marquee {
                 }
                 video = streams.video;
                 videos[index] = video;
-                title_label.label = video.title;
+                titled (video.title);
                 build (streams);
                 key = "%s-%lld".printf (video.id, get_real_time ());
                 stack.visible_child_name = "video";
@@ -384,7 +361,7 @@ namespace Marquee {
                 load.begin ();
             } catch (Error e) {
                 if (!mine.is_cancelled ()) {
-                    error_page.description = Markup.escape_text (e.message);
+                    error_page.description = Markup.escape_text (Models.sentence (e.message));
                 }
             }
             engine_button.sensitive = true;
@@ -393,7 +370,7 @@ namespace Marquee {
 
         private void fail (string reason) {
             unload ();
-            error_page.description = Markup.escape_text (reason);
+            error_page.description = Markup.escape_text (Models.sentence (reason));
             stack.visible_child_name = "error";
         }
 

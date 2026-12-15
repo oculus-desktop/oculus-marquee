@@ -4,6 +4,16 @@
  */
 
 namespace Marquee {
+    namespace Models {
+        /* Explanations end like sentences, whoever wrote them */
+        public string sentence (string text) {
+            var trimmed = text.strip ();
+            var ended = trimmed == "" || trimmed.has_suffix (".") || trimmed.has_suffix ("!")
+                        || trimmed.has_suffix ("?") || trimmed.has_suffix ("…");
+            return ended ? trimmed : trimmed + ".";
+        }
+    }
+
     public class Video : Object {
         public string id = "";
         public string title = "";

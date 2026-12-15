@@ -9,7 +9,7 @@ namespace Marquee {
         private ActivityClient activity;
         private Gtk.Stack stack = new Gtk.Stack ();
         private Gtk.ListBox list = new Gtk.ListBox () { selection_mode = NONE, valign = START };
-        private Adw.StatusPage status = new Adw.StatusPage ();
+        private Adw.Bin status = new Adw.Bin ();
 
         public signal void play (Link link, string title);
 
@@ -19,31 +19,34 @@ namespace Marquee {
         }
 
         construct {
-            list.add_css_class ("boxed-list");
             list.row_activated.connect ((row) => {
                 var link = Link.parse (row.get_data<string> ("url") ?? "");
                 if (link != null) {
-                    play (link, ((Adw.ActionRow) row).title);
+                    play (link, row.get_data<string> ("title"));
                 }
             });
+            // The list is all there is to scroll, so it gets the frame
             var clamp = new Adw.Clamp () {
-                child = list, maximum_size = 720,
-                margin_top = 24, margin_bottom = 24, margin_start = 12, margin_end = 12
+                child = new Gtk.ScrolledWindow () {
+                    child = list, has_frame = true, hscrollbar_policy = NEVER, propagate_natural_height = true,
+                    valign = START
+                },
+                maximum_size = 720, margin_top = 12, margin_bottom = 12, margin_start = 12, margin_end = 12
             };
-            stack.add_named (new Gtk.ScrolledWindow () { child = clamp, hscrollbar_policy = NEVER }, "list");
-            stack.add_named (status, "status");
+            stack.add_named (clamp, "list");
+            stack.add_named (new Gtk.ScrolledWindow () { child = status, hscrollbar_policy = NEVER }, "status");
 
             var view = new Adw.ToolbarView () { content = stack };
-            view.add_top_bar (new Adw.HeaderBar ());
+            view.add_top_bar (ViewHeader.create (_("Videos")));
             child = view;
 
             shown.connect (() => load.begin ());
         }
 
         private void message (string icon, string title, string description) {
-            status.icon_name = icon;
-            status.title = title;
-            status.description = description;
+            status.child = new Granite.Placeholder (title) {
+                icon = new ThemedIcon (icon), description = Markup.escape_text (description)
+            };
             stack.visible_child_name = "status";
         }
 
@@ -57,25 +60,24 @@ namespace Marquee {
                     if (entry.source != "") {
                         subtitle = "%s · %s".printf (entry.source, subtitle);
                     }
-                    var row = new Adw.ActionRow () {
-                        title = entry.title != "" ? entry.title : entry.url,
-                        subtitle = subtitle,
-                        activatable = true,
-                        use_markup = false
+                    var title = entry.title != "" ? entry.title : entry.url;
+                    var row = new Gtk.ListBoxRow () {
+                        child = new Granite.ListItem () { text = title, description = subtitle }
                     };
-                    row.add_suffix (new Gtk.Image.from_icon_name ("media-playback-start-symbolic"));
+                    row.update_property (Gtk.AccessibleProperty.LABEL, title, -1);
+                    row.set_data<string> ("title", title);
                     row.set_data<string> ("url", entry.url);
                     list.append (row);
                 }
                 if (watched.length == 0) {
-                    message ("document-open-recent-symbolic", _("Nothing Watched Yet"),
+                    message ("document-open-recent", _("Nothing Watched Yet"),
                              _("Videos you watch show up here. History is managed in System Settings → Security & Privacy."));
                 } else {
                     stack.visible_child_name = "list";
                 }
             } catch (Error e) {
                 debug ("No history: %s", e.message);
-                message ("document-open-recent-symbolic", _("History Isn't Available"),
+                message ("document-open-recent", _("History Isn't Available"),
                          _("This system has no activity history service."));
             }
         }
