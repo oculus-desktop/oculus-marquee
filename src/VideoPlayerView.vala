@@ -11,8 +11,8 @@
 namespace Marquee {
     /* What the player asks of the rest of the app */
     public interface VideoSource : Object {
-        /* The streams of a video that may be played now; an error says why it may not */
-        public abstract async Streams streams (Video video, Cancellable cancellable) throws Error;
+        /* The streams of a video that may be played now, no taller than cap; an error says why it may not */
+        public abstract async Streams streams (Video video, Cancellable cancellable, int cap) throws Error;
         public abstract async void update_engine (Cancellable cancellable) throws Error;
         public abstract void watched (Video video, uint seconds, string key);
     }
@@ -34,6 +34,8 @@ namespace Marquee {
         private Gtk.Label position_label;
         private Gtk.Scale volume_bar;
         private Gtk.Button fullscreen_button;
+        private Gtk.MenuButton quality_button;
+        private Gtk.Box quality_list = new Gtk.Box (VERTICAL, 0);
         private Gtk.Spinner buffering_spinner = new Gtk.Spinner ();
         private Granite.Placeholder error_page;
         private Gtk.Button retry_button;
@@ -50,6 +52,16 @@ namespace Marquee {
         private bool wants_playing = true;
         private bool muted = false;
         private int64 duration = 0;
+
+        /* The size asked for: 0 is Auto. Auto starts as tall as this computer decodes in hardware and goes one
+         * step lower each time playback runs dry; what it learned holds for the rest of the session. */
+        private int chosen = 0;
+        private uint stalls = 0;
+        private uint video_stalls = 0;
+        private bool hardware_vp9 = false;
+        private int[] offered = {};
+        private int shown = 0;
+        private int64 resume_at = 0;
 
         private uint hide_timer = 0;
         private uint tick_timer = 0;
@@ -116,6 +128,17 @@ namespace Marquee {
             fullscreen_button = icon_button ("view-fullscreen-symbolic", _("Fullscreen"));
             fullscreen_button.clicked.connect (toggle_fullscreen);
 
+            hardware_vp9 = has_hardware_vp9 ();
+            quality_list.add_css_class ("quality-menu");
+            quality_list.margin_top = quality_list.margin_bottom = 6;
+            quality_list.margin_start = quality_list.margin_end = 6;
+            var popover = new Gtk.Popover () { child = quality_list };
+            quality_button = new Gtk.MenuButton () { popover = popover, direction = UP, visible = false };
+            quality_button.add_css_class ("flat");
+            quality_button.tooltip_text = _("Quality");
+            quality_button.update_property (Gtk.AccessibleProperty.LABEL, _("Quality"), -1);
+            popover.notify["visible"].connect (() => show_hud ());
+
             var controls = new Gtk.Box (HORIZONTAL, 6);
             controls.add_css_class ("osd");
             controls.add_css_class ("hud");
@@ -126,6 +149,7 @@ namespace Marquee {
             controls.append (position_label);
             controls.append (speaker);
             controls.append (volume_bar);
+            controls.append (quality_button);
             controls.append (fullscreen_button);
             bottom_bar = new Gtk.Revealer () { child = controls, valign = END, transition_type = CROSSFADE };
 
@@ -257,7 +281,7 @@ namespace Marquee {
             }
             hide_timer = Timeout.add_seconds (HIDE_AFTER, () => {
                 hide_timer = 0;
-                if (playing) {
+                if (playing && !quality_button.popover.visible) {
                     bottom_bar.reveal_child = false;
                     picture.set_cursor_from_name ("none");
                 }
@@ -314,11 +338,19 @@ namespace Marquee {
             duration = 0;
             watched_ticks = 0;
             key = "";
+            resume_at = 0;
             buffering (false);
         }
 
-        private async void load () {
+        /* resume is where to carry on from, when the same video is loaded again at another size */
+        private async void load (int64 resume = 0) {
+            var kept_key = key;
+            var kept_ticks = watched_ticks;
             unload ();
+            if (resume == 0) {
+                video_stalls = 0;
+                quality_button.visible = false;
+            }
             if (index < 0 || index >= videos.length) {
                 leave ();
                 return;
@@ -330,7 +362,7 @@ namespace Marquee {
             stack.visible_child_name = "waiting";
 
             try {
-                var streams = yield source.streams (video, mine);
+                var streams = yield source.streams (video, mine, cap ());
                 if (mine.is_cancelled ()) {
                     return;
                 }
@@ -338,7 +370,15 @@ namespace Marquee {
                 videos[index] = video;
                 titled (video.title);
                 build (streams);
-                key = "%s-%lld".printf (video.id, get_real_time ());
+                if (resume > 0) {
+                    // The same viewing, so the history records it once
+                    resume_at = resume;
+                    key = kept_key;
+                    watched_ticks = kept_ticks;
+                } else {
+                    key = "%s-%lld".printf (video.id, get_real_time ());
+                }
+                offer (streams);
                 stack.visible_child_name = "video";
                 grab_focus ();
                 show_hud ();
@@ -487,6 +527,95 @@ namespace Marquee {
             tick_timer = Timeout.add (500, tick);
         }
 
+        private static bool has_hardware_vp9 () {
+            foreach (unowned var name in new string[] {
+                "nvvp9dec", "vavp9dec", "vaapivp9dec", "v4l2slvp9dec", "d3d11vp9dec"
+            }) {
+                if (Gst.ElementFactory.find (name) != null) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private int cap () {
+            return chosen != 0 ? chosen : Quality.auto_cap (hardware_vp9, stalls);
+        }
+
+        /* Fills the quality menu with what this video comes in */
+        private void offer (Streams streams) {
+            offered = streams.heights;
+            shown = streams.height;
+            quality_button.label = shown > 0 ? Quality.label (shown) : _("Quality");
+            quality_button.visible = offered.length > 1;
+
+            for (var child = quality_list.get_first_child (); child != null; child = quality_list.get_first_child ()) {
+                quality_list.remove (child);
+            }
+            var auto = _("Auto");
+            if (shown > 0) {
+                auto = "%s (%s)".printf (auto, Quality.label (shown));
+            }
+            var entries = new string[] { auto };
+            var heights = new int[] { 0 };
+            foreach (var height in offered) {
+                entries += Quality.label (height);
+                heights += height;
+            }
+            Gtk.CheckButton? group = null;
+            for (var i = 0; i < entries.length; i++) {
+                var button = new Gtk.CheckButton.with_label (entries[i]) { active = heights[i] == chosen };
+                if (group != null) {
+                    button.group = group;
+                } else {
+                    group = button;
+                }
+                var height = heights[i];
+                button.toggled.connect (() => {
+                    if (button.active) {
+                        choose (height);
+                    }
+                });
+                quality_list.append (button);
+            }
+        }
+
+        private void choose (int height) {
+            if (height == chosen) {
+                return;
+            }
+            chosen = height;
+            quality_button.popover.popdown ();
+            reload ();
+        }
+
+        /* The same video again at the size now wanted, from where it is */
+        private void reload () {
+            int64 position = 0;
+            if (pipeline == null || !pipeline.query_position (Gst.Format.TIME, out position)) {
+                return;
+            }
+            load.begin (int64.max (position, 1));
+        }
+
+        /* Auto: running dry twice in one video means this connection is too slow for this size */
+        private void ran_dry () {
+            int64 position = 0;
+            if (chosen != 0 || pipeline == null || !pipeline.query_position (Gst.Format.TIME, out position)
+                    || position < 3 * Gst.SECOND) {
+                return;
+            }
+            video_stalls++;
+            if (video_stalls < 2) {
+                return;
+            }
+            video_stalls = 0;
+            stalls++;
+            if (shown > 0 && Quality.auto_cap (hardware_vp9, stalls) < shown) {
+                reload ();
+            }
+        }
+
         private void apply_volume () {
             if (volume != null) {
                 volume.set ("volume", muted ? 0.0 : volume_bar.get_value ());
@@ -518,8 +647,18 @@ namespace Marquee {
                     int percent;
                     message.parse_buffering (out percent);
                     buffering (percent < 100);
+                    if (percent < 100) {
+                        ran_dry ();
+                    }
                     if (wants_playing) {
                         pipeline.set_state (percent < 100 ? Gst.State.PAUSED : Gst.State.PLAYING);
+                    }
+                    break;
+                case Gst.MessageType.ASYNC_DONE:
+                    if (resume_at > 0) {
+                        var position = resume_at;
+                        resume_at = 0;
+                        seek (position);
                     }
                     break;
                 case Gst.MessageType.STREAM_COLLECTION:

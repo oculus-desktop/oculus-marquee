@@ -6,6 +6,7 @@ logic_sources = files(
     'Models.vala',
     'ParentalControlService.vala',
     'Policy.vala',
+    'Quality.vala',
     'YtDlpManager.vala'
 )
 ui_sources = files(

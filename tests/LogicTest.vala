@@ -144,6 +144,22 @@ private void answers () {
         );
         assert (single.video_uri == "https://v.example/3" && single.audio_uri == "" && single.video.is_short);
 
+        // The sizes a video comes in are the segmented ones, tallest first; the picture's own height is kept
+        var sized = YtDlpManager.parse_streams (
+            "{\"id\":\"dQw4w9WgXcQ\",\"title\":\"One\",\"formats\":["
+            + "{\"vcodec\":\"avc1\",\"protocol\":\"m3u8_native\",\"height\":720},"
+            + "{\"vcodec\":\"vp09\",\"protocol\":\"m3u8_native\",\"height\":1440},"
+            + "{\"vcodec\":\"avc1\",\"protocol\":\"m3u8_native\",\"height\":720},"
+            + "{\"vcodec\":\"vp09\",\"protocol\":\"m3u8_native\",\"height\":2160},"
+            + "{\"vcodec\":\"avc1\",\"protocol\":\"https\",\"height\":1080},"
+            + "{\"vcodec\":\"none\",\"protocol\":\"m3u8_native\"},"
+            + "{\"vcodec\":\"avc1\",\"protocol\":\"m3u8_native\",\"height\":360}],"
+            + "\"requested_formats\":[{\"url\":\"https://v.example/1\",\"vcodec\":\"avc1\",\"height\":720},"
+            + "{\"url\":\"https://a.example/2\",\"vcodec\":\"none\"}]}"
+        );
+        assert (sized.height == 720 && sized.heights.length == 3);
+        assert (sized.heights[0] == 1440 && sized.heights[1] == 720 && sized.heights[2] == 360);
+
         try {
             YtDlpManager.parse_streams ("{\"id\":\"dQw4w9WgXcQ\",\"url\":\"file:///etc/passwd\"}");
             assert_not_reached ();
@@ -163,11 +179,29 @@ private void answers () {
     }
 }
 
+void quality () {
+    // Auto: all the way up where VP9 is decoded in hardware, 1080p where it is not, a step down per stall
+    assert (Quality.auto_cap (true, 0) == 1440 && Quality.auto_cap (false, 0) == 1080);
+    assert (Quality.auto_cap (true, 1) == 1080 && Quality.auto_cap (true, 2) == 720);
+    assert (Quality.auto_cap (false, 2) == 480 && Quality.auto_cap (true, 99) == 360);
+    // The format is the tallest picture up to the size; the plain streams never go past 1080p
+    assert (Quality.format (1440).has_prefix ("bv*[height<=1440][protocol^=m3u8]"));
+    assert (Quality.format (1440).contains ("/bv*[height<=1080][ext=mp4]"));
+    assert (Quality.format (720).contains ("/bv*[height<=720][ext=mp4]"));
+    assert (Quality.order (720) == "res:720,vcodec:h264,acodec:m4a");
+    assert (Quality.order (99999) == "res:1440,vcodec:h264,acodec:m4a");
+    int[] none = {};
+    var list = Quality.with_height (Quality.with_height (Quality.with_height (none, 720), 1440), 360);
+    assert (list.length == 3 && list[0] == 1440 && list[2] == 360);
+    assert (Quality.with_height (list, 720).length == 3);
+}
+
 public static int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/links", links);
     Test.add_func ("/rules", rules);
     Test.add_func ("/channel-list", channel_list);
     Test.add_func ("/engine-answers", answers);
+    Test.add_func ("/quality", quality);
     return Test.run ();
 }

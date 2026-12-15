@@ -8,6 +8,19 @@
     border-radius: 9px;
 }
 
+.player .hud menubutton > button {
+    padding: 6px 15px;
+}
+
+.quality-menu checkbutton {
+    padding: 9px 12px;
+    border-radius: 6px;
+}
+
+.quality-menu checkbutton check {
+    margin-right: 9px;
+}
+
 .player .play {
     min-width: 42px;
     min-height: 42px;

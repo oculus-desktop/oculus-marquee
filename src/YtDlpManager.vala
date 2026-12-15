@@ -20,14 +20,9 @@ namespace Marquee {
         private const int64 CHECK_EVERY = 24 * 60 * 60;
         private const int64 LARGEST_DOWNLOAD = 250 * 1024 * 1024;
         private const uint RUN_SECONDS = 90;
-        /* At most 1080p, and H.264 where there is a choice: every computer can decode it */
-        /* Segmented streams first: YouTube refuses many of the plain addresses (403), at the start or partway in */
-        private const string FORMAT = "bv*[height<=1080][protocol^=m3u8]+ba[protocol^=m3u8]"
-                                      + "/bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best";
         /* Which of YouTube's players to ask as. "visionos" offers segmented streams that do download, children's
          * videos included; yt-dlp's own choice stays behind it for videos that one is not given. */
         private const string CLIENTS = "youtube:player_client=visionos,default";
-        private const string FORMAT_ORDER = "res:1080,vcodec:h264,acodec:m4a";
 
         private class Tool {
             public string name;
@@ -386,10 +381,13 @@ namespace Marquee {
             return output ?? "";
         }
 
-        public async Streams resolve (Link link, bool strict, Cancellable? cancellable = null) throws Error {
+        /* The tallest picture up to cap pixels high */
+        public async Streams resolve (Link link, bool strict, Cancellable? cancellable = null,
+                                      int cap = Quality.TOP) throws Error {
             yield ensure (false, cancellable);
             string[] options = {
-                "--no-playlist", "-j", "-f", FORMAT, "-S", FORMAT_ORDER, "--extractor-args", CLIENTS
+                "--no-playlist", "-j", "-f", Quality.format (cap), "-S", Quality.order (cap),
+                "--extractor-args", CLIENTS
             };
             return parse_streams (yield run (options, link.url, strict, cancellable));
         }
@@ -520,9 +518,23 @@ namespace Marquee {
                 throw new EngineError.EXTRACT (_("The video engine gave an answer that can't be read"));
             }
 
+            unowned var all = object.get_member ("formats");
+            if (all != null && all.get_node_type () == ARRAY) {
+                var list = all.get_array ();
+                for (uint i = 0; i < list.get_length (); i++) {
+                    unowned var format = list.get_object_element (i);
+                    var height = (int) number_of (format, "height");
+                    if (text_of (format, "vcodec") != "none" && text_of (format, "protocol").has_prefix ("m3u8")
+                            && height >= Quality.LEVELS[Quality.LEVELS.length - 1] && height <= Quality.TOP) {
+                        streams.heights = Quality.with_height (streams.heights, height);
+                    }
+                }
+            }
+
             unowned var requested = object.get_member ("requested_formats");
             if (requested == null || requested.get_node_type () != ARRAY) {
                 streams.video_uri = stream_url (object);
+                streams.height = (int) number_of (object, "height");
                 read_headers (object, streams.video_headers);
                 return streams;
             }
@@ -531,6 +543,7 @@ namespace Marquee {
                 unowned var format = formats.get_object_element (i);
                 if (text_of (format, "vcodec") != "none" && streams.video_uri == "") {
                     streams.video_uri = stream_url (format);
+                    streams.height = (int) number_of (format, "height");
                     read_headers (format, streams.video_headers);
                 } else if (streams.audio_uri == "") {
                     streams.audio_uri = stream_url (format);

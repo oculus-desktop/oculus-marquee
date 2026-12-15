@@ -60,6 +60,9 @@ namespace Marquee {
     /* What the player needs: addresses of the streams and the headers they were given for */
     public class Streams : Object {
         public Video video;
+        /* The picture's height, and the heights this video comes in (tallest first) */
+        public int height = 0;
+        public int[] heights = {};
         public string video_uri = "";
         /* Empty when the video stream has its own sound */
         public string audio_uri = "";

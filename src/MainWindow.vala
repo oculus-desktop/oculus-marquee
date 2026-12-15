@@ -750,12 +750,12 @@ namespace Marquee {
                    || (playlist != null && store.contains (PLAYLIST, playlist));
         }
 
-        public async Streams streams (Video video, Cancellable cancellable) throws Error {
+        public async Streams streams (Video video, Cancellable cancellable, int cap) throws Error {
             var link = Link.parse (video.url);
             if (policy.block != NONE || link == null) {
                 throw new IOError.PERMISSION_DENIED (_("This video can't be watched now"));
             }
-            var result = yield engine.resolve (link, policy.mode != OPEN, cancellable);
+            var result = yield engine.resolve (link, policy.mode != OPEN, cancellable, cap);
             // The rules as they are now, about what YouTube says this video is
             if (policy.block != NONE || !Policy.video_allowed (policy.mode, result.video, approves (result.video))) {
                 throw new IOError.PERMISSION_DENIED (_("This video isn't allowed on this account"));
