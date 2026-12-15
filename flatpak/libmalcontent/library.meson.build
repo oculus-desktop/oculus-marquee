@@ -1,0 +1,15 @@
+enums = gnome.mkenums_simple('enums', sources: headers, install_header: true, install_dir: includedir)
+
+library_ = library('malcontent-0', sources, enums, dependencies: deps, include_directories: root_inc,
+                   install: true, version: meson.project_version(), soversion: '0')
+install_headers(headers, subdir: 'malcontent-0' / 'libmalcontent')
+
+pkgconfig.generate(library_, subdirs: 'malcontent-0', name: 'libmalcontent', filebase: 'malcontent-0',
+                   description: 'Library providing access to parental control settings', libraries: deps)
+
+gnome.generate_gir(library_, sources: [sources, headers, enums], nsversion: '0', namespace: 'Malcontent',
+                   symbol_prefix: 'mct_', identifier_prefix: 'Mct', export_packages: 'libmalcontent',
+                   includes: ['GObject-2.0', 'Gio-2.0'], install: true,
+                   extra_args: ['--c-include=libmalcontent/malcontent.h'],
+                   dependencies: declare_dependency(link_with: library_, include_directories: root_inc,
+                                                    sources: [enums[1]]))

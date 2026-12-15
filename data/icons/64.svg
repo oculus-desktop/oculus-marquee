@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ed5353"/><stop offset="1" stop-color="#c6262e"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#d4d4d4"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="7" x2="0" y2="51" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.1" stop-color="#fff" stop-opacity="0.15"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient>
+  </defs>
+  <ellipse cx="32" cy="58" rx="24" ry="2" fill="#000" opacity="0.18"/>
+  <path d="M15.500 48.500h4v9h-4zM44.500 48.500h4v9h-4z" fill="#566c7e" stroke="#273445"/>
+  <path d="M6.500 18c0-1.700 1.300-2.500 3-2.500h9.700C21.400 10 26.200 6.500 32 6.500S42.600 10 44.800 15.500h9.700c1.700 0 3 .8 3 2.500v30c0 1.700-1.300 2.500-3 2.500h-45c-1.700 0-3-.8-3-2.500z" fill="url(#red)" stroke="#7a0000"/>
+  <path d="M7.500 18c0-1 .8-1.500 2-1.500h10.400C21.900 11 26.500 7.500 32 7.500S42.100 11 44.100 16.500h10.400c1.200 0 2 .5 2 1.500v30c0 1-.8 1.500-2 1.500h-45c-1.200 0-2-.5-2-1.500z" fill="none" stroke="url(#light)"/>
+  <rect x="12.500" y="20.500" width="39" height="25" rx="2" fill="url(#screen)" stroke="#000" stroke-opacity="0.3"/>
+  <path d="M27 26.500 41 33l-14 6.500z" fill="url(#red)" stroke="#7a0000" stroke-linejoin="round"/>
+  <g fill="#ffe16b" stroke="#d48e15" stroke-width="0.800">
+    <circle cx="12" cy="18" r="1.800"/><circle cx="22" cy="17.500" r="1.800"/><circle cx="32" cy="11" r="1.800"/>
+    <circle cx="42" cy="17.500" r="1.800"/><circle cx="52" cy="18" r="1.800"/>
+    <circle cx="12" cy="48" r="1.800"/><circle cx="22" cy="48" r="1.800"/><circle cx="32" cy="48" r="1.800"/>
+    <circle cx="42" cy="48" r="1.800"/><circle cx="52" cy="48" r="1.800"/>
+  </g>
+</svg>

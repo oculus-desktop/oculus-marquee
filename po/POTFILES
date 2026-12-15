@@ -1,0 +1,8 @@
+src/Application.vala
+src/AllowlistStore.vala
+src/FamilyView.vala
+src/HistoryView.vala
+src/MainWindow.vala
+src/ParentalControlService.vala
+src/VideoPlayerView.vala
+src/YtDlpManager.vala

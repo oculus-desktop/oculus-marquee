@@ -1,0 +1,43 @@
+.player {
+    background: black;
+}
+
+.player .hud {
+    padding: 9px 12px;
+    margin: 12px;
+    border-radius: 9px;
+}
+
+.player .play {
+    min-width: 42px;
+    min-height: 42px;
+}
+
+.thumbnail {
+    background: alpha(currentColor, 0.08);
+}
+
+.frame {
+    border-radius: 9px;
+}
+
+.duration {
+    background: alpha(black, 0.75);
+    color: white;
+    border-radius: 4px;
+    padding: 0 4px;
+    margin: 6px;
+    font-size: smaller;
+    font-feature-settings: "tnum";
+}
+
+/* Granite's styling leaves libadwaita's suggested button white on white: give it its accent fill back */
+button.suggested-action {
+    background-image: none;
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+}
+
+button.suggested-action:hover {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 90%, currentColor);
+}

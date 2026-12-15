@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ed5353"/><stop offset="1" stop-color="#c6262e"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#667885"/><stop offset="1" stop-color="#485a6c"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#d4d4d4"/>
+    </linearGradient>
+    <linearGradient id="bulb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe16b"/><stop offset="1" stop-color="#f9c440"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="14" x2="0" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.45"/>
+      <stop offset="0.08" stop-color="#fff" stop-opacity="0.18"/>
+      <stop offset="0.92" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.28"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="115" rx="48" ry="4" fill="#000" opacity="0.18"/>
+  <g fill="url(#slate)" stroke="#273445">
+    <path d="M30.5 96.5h9v17h-9zM88.5 96.5h9v17h-9z"/>
+  </g>
+  <path d="M14.5 36c0-3.3 2.2-5.500 5.500-5.500h18.400C43 19 52.500 12.500 64 12.500S85 19 89.600 30.500H108c3.300 0 5.500 2.200 5.500 5.500v60c0 3.300-2.200 5.500-5.500 5.500H20c-3.300 0-5.500-2.200-5.500-5.500z" fill="url(#red)" stroke="#7a0000"/>
+  <path d="M15.500 36c0-2.800 1.700-4.500 4.500-4.500h19.100C43.600 20.200 52.900 13.500 64 13.500S84.400 20.200 88.900 31.500H108c2.800 0 4.500 1.700 4.500 4.500v60c0 2.800-1.700 4.500-4.500 4.500H20c-2.800 0-4.500-1.700-4.500-4.500z" fill="none" stroke="url(#light)"/>
+  <rect x="25.500" y="41.500" width="77" height="49" rx="4" fill="url(#screen)" stroke="#000" stroke-opacity="0.3"/>
+  <path d="M54 52.500 82 66 54 79.500z" fill="url(#red)" stroke="#7a0000" stroke-linejoin="round"/>
+  <g fill="url(#bulb)" stroke="#d48e15">
+    <circle cx="24" cy="36" r="3.800"/><circle cx="44" cy="35" r="3.800"/><circle cx="64" cy="21" r="3.800"/>
+    <circle cx="84" cy="35" r="3.800"/><circle cx="104" cy="36" r="3.800"/>
+    <circle cx="24" cy="96" r="3.800"/><circle cx="44" cy="96" r="3.800"/><circle cx="64" cy="96" r="3.800"/>
+    <circle cx="84" cy="96" r="3.800"/><circle cx="104" cy="96" r="3.800"/>
+    <circle cx="20" cy="66" r="3.300"/><circle cx="108" cy="66" r="3.300"/>
+  </g>
+</svg>

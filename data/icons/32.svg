@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ed5353"/><stop offset="1" stop-color="#c6262e"/></linearGradient>
+  </defs>
+  <ellipse cx="16" cy="29.500" rx="12" ry="1" fill="#000" opacity="0.18"/>
+  <path d="M7.500 25.500h2v4h-2zM22.500 25.500h2v4h-2z" fill="#566c7e" stroke="#273445"/>
+  <path d="M2.500 8.500h7C10.500 5 13 2.500 16 2.500s5.500 2.500 6.500 6h7v18h-27z" fill="url(#red)" stroke="#7a0000" stroke-linejoin="round"/>
+  <path d="M3.500 9.500h6.800C11 6 13.200 3.500 16 3.500s5 2.500 5.700 6h6.800v16h-25z" fill="none" stroke="#fff" stroke-opacity="0.2"/>
+  <rect x="6.500" y="11.500" width="19" height="12" rx="1" fill="#fafafa" stroke="#7a0000"/>
+  <path d="M13 14l8 3.500-8 3.500z" fill="#c6262e"/>
+  <g fill="#ffe16b">
+    <circle cx="16" cy="6.500" r="1.200"/><circle cx="5.500" cy="11" r="1"/><circle cx="26.500" cy="11" r="1"/>
+    <circle cx="9" cy="25" r="1"/><circle cx="16" cy="25" r="1"/><circle cx="23" cy="25" r="1"/>
+  </g>
+</svg>

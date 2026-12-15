@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ed5353"/><stop offset="1" stop-color="#c6262e"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#d4d4d4"/></linearGradient>
+  </defs>
+  <ellipse cx="24" cy="44" rx="18" ry="1.500" fill="#000" opacity="0.18"/>
+  <path d="M11.500 36.500h3v7h-3zM33.500 36.500h3v7h-3z" fill="#566c7e" stroke="#273445"/>
+  <path d="M4.500 13.500c0-1 .8-2 2-2h7.800C15.900 7.500 19.600 4.500 24 4.500s8.100 3 9.700 7h7.800c1.200 0 2 1 2 2v23c0 1-.8 2-2 2h-35c-1.200 0-2-1-2-2z" fill="url(#red)" stroke="#7a0000"/>
+  <path d="M5.500 13.500c0-.6.400-1 1-1h8.500C16.500 8.500 20 5.500 24 5.500s7.500 3 9 7h8.500c.6 0 1 .4 1 1v23c0 .6-.4 1-1 1h-35c-.6 0-1-.4-1-1z" fill="none" stroke="#fff" stroke-opacity="0.2"/>
+  <rect x="9.500" y="15.500" width="29" height="18" rx="1.500" fill="url(#screen)" stroke="#000" stroke-opacity="0.3"/>
+  <path d="M20 19.500 31 24.500l-11 5z" fill="url(#red)" stroke="#7a0000" stroke-linejoin="round"/>
+  <g fill="#ffe16b" stroke="#d48e15" stroke-width="0.600">
+    <circle cx="9" cy="13.500" r="1.400"/><circle cx="16.500" cy="12.500" r="1.400"/><circle cx="24" cy="8.500" r="1.400"/>
+    <circle cx="31.500" cy="12.500" r="1.400"/><circle cx="39" cy="13.500" r="1.400"/>
+    <circle cx="9" cy="36" r="1.400"/><circle cx="16.500" cy="36" r="1.400"/><circle cx="24" cy="36" r="1.400"/>
+    <circle cx="31.500" cy="36" r="1.400"/><circle cx="39" cy="36" r="1.400"/>
+  </g>
+</svg>

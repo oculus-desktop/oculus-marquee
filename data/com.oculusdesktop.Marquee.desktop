@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Marquee
+GenericName=Video Player
+Comment=Watch YouTube channels, with parental controls built in
+Exec=com.oculusdesktop.Marquee
+Icon=com.oculusdesktop.Marquee
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=video;youtube;channel;kids;family;
+StartupNotify=true

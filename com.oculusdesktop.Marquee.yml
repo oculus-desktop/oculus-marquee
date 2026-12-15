@@ -1,0 +1,52 @@
+app-id: com.oculusdesktop.Marquee
+runtime: com.oculusdesktop.Platform
+runtime-version: '27.0'
+sdk: com.oculusdesktop.Sdk
+command: com.oculusdesktop.Marquee
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  # The account's parental controls: AccountsService holds them
+  - --system-talk-name=org.freedesktop.Accounts
+  - --system-talk-name=com.endlessm.ParentalControls
+  # The administrator password prompt for Family Settings
+  - --system-talk-name=org.freedesktop.PolicyKit1
+  # Watched videos go to the desktop's activity log
+  - --talk-name=com.oculusdesktop.Activity1
+  # No filesystem access: the app keeps everything in its own directories
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib64/pkgconfig
+  - /share/gir-1.0
+  - /share/vala
+
+modules:
+  - name: libmalcontent
+    buildsystem: meson
+    sources:
+      - type: archive
+        url: https://tecnocode.co.uk/downloads/malcontent/malcontent-0.14.0.tar.xz
+        sha256: 951c2732106254b2f4d22c06061d1a813d8b6310a045afc638c1e1a0c97e4e69
+      - type: file
+        path: flatpak/libmalcontent/meson.build
+      - type: file
+        path: flatpak/libmalcontent/library.meson.build
+        dest: libmalcontent
+        dest-filename: meson.build
+      - type: file
+        path: flatpak/libmalcontent/malcontent.h
+        dest: libmalcontent
+
+  - name: marquee
+    buildsystem: meson
+    run-tests: false
+    sources:
+      - type: dir
+        path: .
