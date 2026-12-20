@@ -51,6 +51,7 @@ namespace Marquee {
         private bool playing = false;
         private bool wants_playing = true;
         private bool muted = false;
+        private uint inhibit_cookie = 0;
         private int64 duration = 0;
 
         /* The size asked for: 0 is Auto. Auto starts as tall as this computer decodes in hardware and goes one
@@ -312,6 +313,18 @@ namespace Marquee {
             apply_volume ();
         }
 
+        /* While a video plays, watching it is not being idle: no blanking, locking or suspending */
+        private void set_playing (bool now) {
+            playing = now;
+            var app = (Gtk.Application) GLib.Application.get_default ();
+            if (playing && inhibit_cookie == 0) {
+                inhibit_cookie = app.inhibit (get_root () as Gtk.Window, IDLE, _("Playing a video"));
+            } else if (!playing && inhibit_cookie != 0) {
+                app.uninhibit (inhibit_cookie);
+                inhibit_cookie = 0;
+            }
+        }
+
         private void unload () {
             if (cancellable != null) {
                 cancellable.cancel ();
@@ -334,7 +347,7 @@ namespace Marquee {
             picture.paintable = null;
             volume = null;
             silent_chain = null;
-            playing = false;
+            set_playing (false);
             duration = 0;
             watched_ticks = 0;
             key = "";
@@ -519,7 +532,7 @@ namespace Marquee {
             volume = level;
             apply_volume ();
             wants_playing = true;
-            playing = true;
+            set_playing (true);
             play_button.icon_name = "media-playback-pause-symbolic";
             if (made.set_state (PLAYING) == FAILURE) {
                 throw new IOError.FAILED (_("Playback could not be started"));
@@ -748,7 +761,7 @@ namespace Marquee {
                 return;
             }
             wants_playing = !wants_playing;
-            playing = wants_playing;
+            set_playing (wants_playing);
             pipeline.set_state (wants_playing ? Gst.State.PLAYING : Gst.State.PAUSED);
             play_button.icon_name = wants_playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic";
             play_button.tooltip_text = wants_playing ? _("Pause") : _("Play");
