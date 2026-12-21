@@ -38,6 +38,12 @@ namespace Marquee {
         private VideoPlayerView player;
 
         private Gtk.SearchEntry search_entry;
+        private Gtk.Button voice_button;
+        private VoiceSearch voice;
+        private Gtk.ProgressBar voice_progress = new Gtk.ProgressBar () {
+            show_text = true, text = _("Downloading voice search (190 MB)"), visible = false,
+            margin_start = 12, margin_end = 12, margin_bottom = 6
+        };
         private Gtk.ScrolledWindow pill_scroller;
         private Gtk.Box pills = new Gtk.Box (HORIZONTAL, 6);
         private Gtk.Stack views = new Gtk.Stack ();
@@ -62,7 +68,7 @@ namespace Marquee {
 
         public MainWindow (Gtk.Application app, AllowlistStore store, YtDlpManager engine,
                            ParentalControlService policy, ActivityClient activity, Account account,
-                           Suggestions suggestions) {
+                           Suggestions suggestions, VoiceSearch voice) {
             Object (application: app, title: _("Marquee"), default_width: 1100, default_height: 740);
             this.store = store;
             this.engine = engine;
@@ -70,6 +76,7 @@ namespace Marquee {
             this.activity = activity;
             this.account = account;
             this.suggestions = suggestions;
+            this.voice = voice;
             width_request = 360;
             height_request = 360;
 
@@ -81,6 +88,11 @@ namespace Marquee {
             account.changed.connect (on_account);
             engine.status.connect ((text) => toast (text));
             update_account ();
+            voice.notify["state"].connect (on_voice_state);
+            voice.notify["downloaded"].connect (() => voice_progress.fraction = voice.downloaded);
+            voice.message.connect ((text) => toast (text));
+            voice.heard.connect (on_heard);
+            on_voice_state ();
             on_policy ();
             on_channels ();
         }
@@ -167,6 +179,26 @@ namespace Marquee {
             app.set_accels_for_action ("win.open-link", { "<Control>o" });
             app.set_accels_for_action ("win.history", { "<Control>h" });
             app.set_accels_for_action ("win.search", { "<Control>f" });
+
+            var speak = new SimpleAction ("voice-search", null);
+            speak.activate.connect (() => {
+                if (browsing () && voice_button.visible) {
+                    voice.toggle ();
+                }
+            });
+            add_action (speak);
+            app.set_accels_for_action ("win.voice-search", { "<Control><Shift>f" });
+
+            // Before the search box, which would otherwise take it
+            var keys = new Gtk.EventControllerKey () { propagation_phase = CAPTURE };
+            keys.key_pressed.connect ((keyval) => {
+                if (keyval == Gdk.Key.Escape && voice.state != IDLE) {
+                    voice.cancel ();
+                    return true;
+                }
+                return false;
+            });
+            ((Gtk.Widget) this).add_controller (keys);
             app.set_accels_for_action ("win.undo", { "<Control>z" });
         }
 
@@ -213,12 +245,16 @@ namespace Marquee {
             };
             search_entry.activate.connect (on_search);
             search_entry.set_key_capture_widget (views);
+            voice_button = header_button ("audio-input-microphone", _("Search by voice"), "<Control><Shift>f");
+            voice_button.clicked.connect (() => voice.toggle ());
             var header = new Adw.HeaderBar () { show_title = false };
             header.pack_start (add);
             // Settings last, at the very end
             header.pack_end (family);
             header.pack_end (account_button);
             header.pack_end (history);
+            // Packed from the end, so this sits just after the search box
+            header.pack_end (voice_button);
             header.pack_end (search_entry);
 
             pill_scroller = new Gtk.ScrolledWindow () {
@@ -262,6 +298,7 @@ namespace Marquee {
 
             var browse = new Adw.ToolbarView () { content = views };
             browse.add_top_bar (header);
+            browse.add_top_bar (voice_progress);
             browse.add_top_bar (pill_scroller);
             // The page's title is what back buttons leading here say
             navigation.add (new Adw.NavigationPage.with_tag (browse, _("Videos"), "browse"));
@@ -287,6 +324,13 @@ namespace Marquee {
                 }
             });
             navigation.notify["visible-page"].connect (retitle);
+            // Nothing keeps listening once the page that asked is gone
+            navigation.notify["visible-page"].connect (() => {
+                if (!browsing ()) {
+                    voice.cancel ();
+                }
+            });
+            unmap.connect (() => voice.cancel ());
 
             var blocked = new Adw.ToolbarView () {
                 content = new Gtk.ScrolledWindow () { child = blocked_page, hscrollbar_policy = NEVER }
@@ -352,6 +396,10 @@ namespace Marquee {
             }
             search_entry.visible = mode != APPROVED;
             account_button.visible = mode != APPROVED;
+            voice_button.visible = mode != APPROVED;
+            if (mode == APPROVED || policy.block != NONE) {
+                voice.cancel ();
+            }
             player.allow_seek = store.allow_seek;
             player.max_volume = store.max_volume;
 
@@ -766,7 +814,40 @@ namespace Marquee {
 
         /* Searching and links */
 
+        private void on_voice_state () {
+            if (voice.state == LISTENING) {
+                search_entry.text = "";
+            }
+            switch (voice.state) {
+                case LISTENING:
+                    search_entry.placeholder_text = _("Speak Now");
+                    break;
+                case WORKING:
+                    search_entry.placeholder_text = _("Recognizing Speech");
+                    break;
+                default:
+                    search_entry.placeholder_text = _("Search Videos or Paste a Link");
+                    break;
+            }
+            voice_progress.visible = voice.state == PREPARING;
+            // While it is busy the button gives it up, and looks it
+            var idle = voice.state == IDLE;
+            voice_button.icon_name = idle ? "audio-input-microphone" : "process-stop";
+            var label = idle ? _("Search by voice") : _("Cancel voice search");
+            voice_button.tooltip_markup = Granite.markup_accel_tooltip ({ "<Control><Shift>f" }, label);
+            voice_button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
+        }
+
+        private void on_heard (string text) {
+            if (!browsing () || policy.mode == APPROVED) {
+                return;
+            }
+            search_entry.text = text;
+            on_search ();
+        }
+
         private void on_search () {
+            voice.cancel ();
             var text = search_entry.text.strip ();
             if (text == "" || policy.mode == APPROVED) {
                 return;
@@ -790,6 +871,7 @@ namespace Marquee {
 
         /* A question the system's way, one at a time */
         private Granite.MessageDialog question (string title, string description, string accept) {
+            voice.cancel ();
             var box = new Granite.MessageDialog.with_image_from_icon_name (title, description, Config.APP_ID, CANCEL) {
                 transient_for = this, modal = true
             };

@@ -329,6 +329,58 @@ private void account () throws Error {
     assert (changes == 2);
 }
 
+/* Samples of a steady level: a square wave is as loud as its amplitude */
+private float[] sound (double level, int milliseconds) {
+    var samples = new float[Speech.RATE * milliseconds / 1000];
+    for (var i = 0; i < samples.length; i++) {
+        samples[i] = (float) (i % 2 == 0 ? level : -level);
+    }
+    return samples;
+}
+
+private void end_of_speech () {
+    // Silence only is given up on after five seconds
+    var endpoint = new Speech.Endpoint ();
+    assert (endpoint.feed (sound (0.001, 4900)) == LISTENING);
+    assert (endpoint.feed (sound (0.001, 200)) == NOTHING);
+
+    // Speech is over after a pause, not during a short one
+    endpoint = new Speech.Endpoint ();
+    assert (endpoint.feed (sound (0.001, 500)) == LISTENING);
+    assert (endpoint.feed (sound (0.1, 800)) == LISTENING);
+    assert (endpoint.feed (sound (0.001, 600)) == LISTENING);
+    assert (endpoint.feed (sound (0.1, 800)) == LISTENING);
+    assert (endpoint.feed (sound (0.001, 1100)) == LISTENING);
+    assert (endpoint.feed (sound (0.001, 200)) == FINISHED);
+
+    // A click is not speech
+    endpoint = new Speech.Endpoint ();
+    endpoint.feed (sound (0.001, 500));
+    endpoint.feed (sound (0.5, 30));
+    assert (endpoint.feed (sound (0.001, 5000)) == NOTHING);
+
+    // A steady noise is the room, not speech
+    endpoint = new Speech.Endpoint ();
+    assert (endpoint.feed (sound (0.015, 5100)) == NOTHING);
+
+    // Someone already talking when it starts, and someone who never stops
+    endpoint = new Speech.Endpoint ();
+    assert (endpoint.feed (sound (0.2, 14900)) == LISTENING);
+    assert (endpoint.feed (sound (0.2, 200)) == FINISHED);
+}
+
+private void transcripts () {
+    assert (Speech.clean (" Minecraft building tips.") == "Minecraft building tips");
+    assert (Speech.clean (" [BLANK_AUDIO]") == "");
+    assert (Speech.clean (" (upbeat music) volcanoes *cough*\n for  kids! ♪") == "volcanoes for kids");
+    assert (Speech.clean (" \"Why is the sky blue?\"") == "Why is the sky blue?");
+    assert (Speech.clean (" ...") == "");
+    assert (Speech.language ("de_DE.UTF-8") == "de");
+    assert (Speech.language ("en_US") == "en");
+    assert (Speech.language ("C") == "auto");
+    assert (Speech.language ("POSIX") == "auto");
+}
+
 public static int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/links", links);
@@ -336,6 +388,8 @@ public static int main (string[] args) {
     Test.add_func ("/channel-list", channel_list);
     Test.add_func ("/engine-answers", answers);
     Test.add_func ("/quality", quality);
+    Test.add_func ("/end-of-speech", end_of_speech);
+    Test.add_func ("/transcripts", transcripts);
     Test.add_func ("/suggestions", suggestions);
     Test.add_func ("/up-next", () => {
         try {

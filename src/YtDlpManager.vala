@@ -220,7 +220,7 @@ namespace Marquee {
                 throw new EngineError.UNAVAILABLE ("%s %s has no %s".printf (tool.repository, version, tool.asset));
             }
 
-            var listed = yield session.send_and_read_async (download_message (sums), Priority.DEFAULT, cancellable);
+            var listed = yield session.send_and_read_async (Download.message (sums, releases), Priority.DEFAULT, cancellable);
             var expected = checksum_for (bytes_text (listed), tool.asset);
             if (expected == "") {
                 throw new EngineError.VERIFY ("No checksum is listed for %s".printf (tool.asset));
@@ -229,7 +229,8 @@ namespace Marquee {
             var partial = target + ".download";
             var unpacked = target + ".new";
             try {
-                var actual = yield download (asset, partial, cancellable);
+                var actual = yield Download.to_file (session, asset, releases, partial, LARGEST_DOWNLOAD,
+                                                     cancellable);
                 if (actual != expected) {
                     throw new EngineError.VERIFY ("The checksum of %s does not match".printf (tool.asset));
                 }
@@ -272,45 +273,6 @@ namespace Marquee {
                 }
             }
             return hashes == 1 ? only : "";
-        }
-
-        /* Releases are served over TLS; only a test server on this computer may do without */
-        private Soup.Message download_message (string url) throws EngineError {
-            var allowed = url.has_prefix ("https://")
-                          || (releases.has_prefix ("http://127.0.0.1:") && url.has_prefix ("http://127.0.0.1:"));
-            var message = allowed ? new Soup.Message ("GET", url) : null;
-            if (message == null) {
-                throw new EngineError.UNAVAILABLE ("Refusing to download from %s".printf (url));
-            }
-            return message;
-        }
-
-        /* Saves @url to @path and returns its SHA-256 */
-        private async string download (string url, string path, Cancellable? cancellable) throws Error {
-            var message = download_message (url);
-            var input = yield session.send_async (message, Priority.DEFAULT, cancellable);
-            if (message.status_code != 200) {
-                throw new EngineError.UNAVAILABLE ("HTTP %u for %s".printf (message.status_code, url));
-            }
-            var output = yield File.new_for_path (path).replace_async (null, false, PRIVATE, Priority.DEFAULT,
-                                                                       cancellable);
-            var sum = new Checksum (SHA256);
-            int64 total = 0;
-            while (true) {
-                var chunk = yield input.read_bytes_async (128 * 1024, Priority.DEFAULT, cancellable);
-                if (chunk.get_size () == 0) {
-                    break;
-                }
-                total += (int64) chunk.get_size ();
-                if (total > LARGEST_DOWNLOAD) {
-                    throw new EngineError.VERIFY ("%s is larger than it should be".printf (url));
-                }
-                sum.update (chunk.get_data (), chunk.get_size ());
-                size_t written;
-                yield output.write_all_async (chunk.get_data (), Priority.DEFAULT, cancellable, out written);
-            }
-            yield output.close_async (Priority.DEFAULT, cancellable);
-            return sum.get_string ();
         }
 
         private async void unzip (string archive, string member, string path, Cancellable? cancellable)

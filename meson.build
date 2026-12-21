@@ -1,7 +1,7 @@
 project(
     'com.oculusdesktop.Marquee',
     'vala', 'c',
-    version: '0.2.1',
+    version: '0.3.0',
     license: 'GPL-3.0-or-later',
     meson_version: '>= 1.1'
 )
@@ -21,11 +21,15 @@ gtk_dep = dependency('gtk4', version: '>= 4.14')
 adw_dep = dependency('libadwaita-1', version: '>= 1.6')
 granite_dep = dependency('granite-9')
 gst_dep = dependency('gstreamer-1.0', version: '>= 1.24')
+gst_app_dep = dependency('gstreamer-app-1.0')
+whisper_dep = dependency('whisper')
+ggml_deps = [cc.find_library('ggml'), cc.find_library('ggml-base')]
 soup_dep = dependency('libsoup-3.0')
 json_dep = dependency('json-glib-1.0')
 webkit_dep = dependency('webkitgtk-6.0')
 posix_dep = valac.find_library('posix')
 math_dep = cc.find_library('m')
+whisper_shim_vapi = valac.find_library('whisper-shim', dirs: meson.current_source_dir() / 'vapi')
 
 subdir('vapi')
 
@@ -39,6 +43,7 @@ config_vapi = valac.find_library('config', dirs: meson.current_source_dir() / 'v
 
 add_project_arguments(
     '-I' + meson.current_build_dir(),
+    '-I' + meson.current_source_dir() / 'src',
     '-include', meson.current_build_dir() / 'config.h',
     '-DG_LOG_DOMAIN="marquee"',
     language: 'c'

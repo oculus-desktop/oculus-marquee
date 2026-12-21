@@ -25,7 +25,7 @@ private class Releases {
     public bool tampered = false;
     public uint downloads = 0;
     public uint requests = 0;
-    private Bytes zip;
+    public Bytes zip;
 
     public Releases (string directory) throws Error {
         var archive = Path.build_filename (directory, "deno.zip");
@@ -223,6 +223,30 @@ private async void scenario () throws Error {
     assert (!missing.ready);
 }
 
+private async void speech_model () throws Error {
+    var directory = DirUtils.make_tmp ("marquee-XXXXXX");
+    var releases = new Releases (directory);
+    var into = Path.build_filename (directory, "speech");
+
+    // The server answers any other address with its zip
+    var right = Checksum.compute_for_bytes (SHA256, releases.zip);
+    var wrong = new SpeechModel (into, releases.url, Checksum.compute_for_string (SHA256, "something else"));
+    try {
+        yield wrong.fetch ();
+        assert_not_reached ();
+    } catch (EngineError.VERIFY e) {
+        assert (!wrong.ready);
+    }
+    assert (Dir.open (into).read_name () == null);
+
+    var model = new SpeechModel (into, releases.url, right);
+    yield model.fetch ();
+    assert (model.ready);
+    var downloads = releases.downloads;
+    yield model.fetch ();
+    assert (releases.downloads == downloads);
+}
+
 public static int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/engine", () => {
@@ -230,6 +254,18 @@ public static int main (string[] args) {
         scenario.begin ((obj, res) => {
             try {
                 scenario.end (res);
+            } catch (Error e) {
+                error ("%s", e.message);
+            }
+            loop.quit ();
+        });
+        loop.run ();
+    });
+    Test.add_func ("/speech-model", () => {
+        var loop = new MainLoop ();
+        speech_model.begin ((obj, res) => {
+            try {
+                speech_model.end (res);
             } catch (Error e) {
                 error ("%s", e.message);
             }

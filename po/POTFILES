@@ -5,4 +5,5 @@ src/HistoryView.vala
 src/MainWindow.vala
 src/ParentalControlService.vala
 src/VideoPlayerView.vala
+src/VoiceSearch.vala
 src/YtDlpManager.vala

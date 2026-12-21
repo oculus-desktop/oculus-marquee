@@ -22,6 +22,14 @@ Playback stops and a status page shows when a parent blocks the app, the screen 
 Daily time budgets are enforced by the system's own lock. If the settings can't be read for an account that was
 restricted before, it stays in Approved only.
 
+## Voice search
+
+The microphone button beside the search box (Ctrl+Shift+F) listens until you stop speaking and searches for what it
+heard, under the same rules as a typed search; Approved only mode has neither. Speech is recognised on the computer by
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp): the recording is held in memory, never written, logged or
+sent anywhere. The first use downloads the model (`ggml-small-q5_1.bin`, 190 MB) from Hugging Face into Marquee's data
+directory and checks it against its SHA-256.
+
 ## Video engine
 
 YouTube addresses come from [yt-dlp](https://github.com/yt-dlp/yt-dlp), which needs the
@@ -71,7 +79,7 @@ flatpak-builder --user --install --force-clean build-flatpak com.oculusdesktop.M
 The manifest builds the part of libmalcontent that reads parental controls (`flatpak/libmalcontent`), since the runtime
 doesn't ship it.
 
-Native (needs `malcontent-devel`, `granite-9`, `gtk4`, `libadwaita`, `gstreamer1`, `libsoup3`, `json-glib`, `webkitgtk6.0` development
+Native (needs `malcontent-devel`, `granite-9`, `gtk4`, `libadwaita`, `gstreamer1`, `gstreamer1-plugins-base`, `libsoup3`, `json-glib`, `webkitgtk6.0`, `whisper-cpp` development
 files, and `unzip` at run time):
 
 ```sh

@@ -24,6 +24,9 @@ cleanup:
   - /include
   - /lib/pkgconfig
   - /lib64/pkgconfig
+  - /lib/cmake
+  # Installed by whisper.cpp regardless; nothing uses it
+  - /lib/libparakeet*
   - /share/gir-1.0
   - /share/vala
 
@@ -43,6 +46,30 @@ modules:
       - type: file
         path: flatpak/libmalcontent/malcontent.h
         dest: libmalcontent
+
+  # Speech recognition for voice search, on the CPU. A build for each kind of processor, picked when it runs, so that
+  # nothing depends on the one the build machine has.
+  - name: whisper-cpp
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DWHISPER_BUILD_EXAMPLES=OFF
+      - -DWHISPER_BUILD_TESTS=OFF
+      - -DGGML_NATIVE=OFF
+      - -DGGML_BACKEND_DL=ON
+      - -DGGML_BACKEND_DIR=/app/lib64/ggml
+    build-options:
+      arch:
+        x86_64:
+          config-opts:
+            - -DGGML_CPU_ALL_VARIANTS=ON
+    sources:
+      - type: git
+        url: https://github.com/ggml-org/whisper.cpp.git
+        tag: v1.9.6
+        commit: 96ec4d9823e9d0211944172da35f9f29134af990
 
   - name: marquee
     buildsystem: meson
