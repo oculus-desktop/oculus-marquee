@@ -60,9 +60,8 @@ namespace Marquee {
             yield policy.start ();
             var activity = new ActivityClient ();
             var suggestions = new Suggestions (engine, new Related (), activity);
-            var model = new SpeechModel (Path.build_filename (Environment.get_user_data_dir (), "marquee", "speech"));
             var window = new MainWindow (this, store, engine, policy, activity, account, suggestions,
-                                         new VoiceSearch (model));
+                                         new VoiceSearch (new Myna ()));
             var settings = new Settings (Config.APP_ID);
             settings.bind ("window-width", window, "default-width", DEFAULT);
             settings.bind ("window-height", window, "default-height", DEFAULT);

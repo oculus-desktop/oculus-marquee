@@ -4,13 +4,11 @@
  */
 
 namespace Marquee {
-    /* One spoken search: record until the speaker stops, then recognise it on this computer. The recording is only
-     * ever in memory. */
+    /* One spoken search: record until the speaker stops, then recognise it on this computer with the desktop's
+     * dictation (Myna). The recording is only ever in memory. */
     public class VoiceSearch : Object {
         public enum State {
             IDLE,
-            /* Fetching the speech model, the first time */
-            PREPARING,
             LISTENING,
             WORKING
         }
@@ -19,7 +17,8 @@ namespace Marquee {
         private const int64 DEAF_AFTER = 3 * TimeSpan.SECOND;
         private const uint POLL_MILLISECONDS = 50;
 
-        private SpeechModel model;
+        private Myna myna;
+        private Myna.Recognition? recognition = null;
         private Cancellable? session = null;
         private Gst.Pipeline? pipeline = null;
         private Gst.App.Sink sink;
@@ -30,22 +29,19 @@ namespace Marquee {
         private int64 started;
 
         public State state { get; private set; default = IDLE; }
-        /* How much of the speech model has arrived while PREPARING, from 0 to 1 */
-        public double downloaded { get; private set; }
 
         /* What was said, ready to search for */
         public signal void heard (string text);
         /* Why there is no search */
         public signal void message (string text);
 
-        public VoiceSearch (SpeechModel model) {
-            this.model = model;
-            model.progress.connect ((fraction) => downloaded = fraction);
+        public VoiceSearch (Myna myna) {
+            this.myna = myna;
         }
 
         public void toggle () {
             if (state == IDLE) {
-                begin.begin ();
+                begin ();
             } else {
                 cancel ();
             }
@@ -57,12 +53,16 @@ namespace Marquee {
                 return;
             }
             session.cancel ();
+            if (recognition != null) {
+                recognition.close ();
+            }
             finish ();
         }
 
         private void finish () {
             stop_recording ();
             recording = null;
+            recognition = null;
             session = null;
             state = IDLE;
         }
@@ -72,25 +72,12 @@ namespace Marquee {
             message (text);
         }
 
-        private async void begin () {
-            var mine = new Cancellable ();
-            session = mine;
-            if (!model.ready) {
-                downloaded = 0;
-                state = PREPARING;
-                try {
-                    yield model.fetch (mine);
-                } catch (Error e) {
-                    if (!mine.is_cancelled ()) {
-                        warning ("Could not fetch the speech model: %s", e.message);
-                        fail (_("Voice search could not be downloaded"));
-                    }
-                    return;
-                }
-                if (mine.is_cancelled ()) {
-                    return;
-                }
+        private void begin () {
+            if (!myna.available) {
+                message (_("Turn on dictation in System Settings, under Keyboard, to search by voice"));
+                return;
             }
+            session = new Cancellable ();
             listen ();
         }
 
@@ -114,6 +101,8 @@ namespace Marquee {
                 return;
             }
             state = LISTENING;
+            // The speech server loads its model as it starts, so it starts while the speaker is still talking
+            recognition = myna.begin (Speech.language (Intl.get_language_names ()[0]));
             poll = Timeout.add (POLL_MILLISECONDS, on_poll);
         }
 
@@ -180,19 +169,19 @@ namespace Marquee {
 
         private async void recognise () {
             var mine = session;
+            var job = recognition;
             stop_recording ();
             state = WORKING;
             var samples = recording[0:recorded];
             recording = null;
-            var path = model.path;
-            var language = Speech.language (Intl.get_language_names ()[0]);
             string? transcript = null;
-            SourceFunc resume = recognise.callback;
-            new Thread<void> ("speech", () => {
-                transcript = WhisperShim.transcribe (path, samples, language, mine);
-                Idle.add ((owned) resume);
-            });
-            yield;
+            try {
+                transcript = yield job.recognise (samples, mine);
+            } catch (Error e) {
+                if (!mine.is_cancelled ()) {
+                    warning ("Could not recognise speech: %s", e.message);
+                }
+            }
 
             // Cancelled, and perhaps another search begun since
             if (mine.is_cancelled ()) {

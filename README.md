@@ -25,10 +25,11 @@ restricted before, it stays in Approved only.
 ## Voice search
 
 The microphone button beside the search box (Ctrl+Shift+F) listens until you stop speaking and searches for what it
-heard, under the same rules as a typed search; Approved only mode has neither. Speech is recognised on the computer by
-[whisper.cpp](https://github.com/ggml-org/whisper.cpp): the recording is held in memory, never written, logged or
-sent anywhere. The first use downloads the model (`ggml-small-q5_1.bin`, 190 MB) from Hugging Face into Marquee's data
-directory and checks it against its SHA-256.
+heard, under the same rules as a typed search; Approved only mode has neither. Speech is recognised by the desktop's
+dictation (Myna), which runs on the computer: Marquee records the sound itself (held in memory, never written, logged
+or sent anywhere), sends it over a local socket in `$XDG_RUNTIME_DIR/myna` (the one folder of the user's it can reach)
+and gets the text back. Marquee downloads no speech model of its own. If dictation is off, the button says to turn it
+on in System Settings, under Keyboard; turning it on downloads the model there, once.
 
 ## Video engine
 
@@ -79,8 +80,7 @@ flatpak-builder --user --install --force-clean build-flatpak com.oculusdesktop.M
 The manifest builds the part of libmalcontent that reads parental controls (`flatpak/libmalcontent`), since the runtime
 doesn't ship it.
 
-Native (needs `malcontent-devel`, `granite-9`, `gtk4`, `libadwaita`, `gstreamer1`, `gstreamer1-plugins-base`, `libsoup3`, `json-glib`, `webkitgtk6.0`, `whisper-cpp` development
-files, and `unzip` at run time):
+Native (needs `malcontent-devel`, `granite-9`, `gtk4`, `libadwaita`, `gstreamer1`, `gstreamer1-plugins-base`, `libsoup3`, `json-glib`, `webkitgtk6.0`, all with their development files, and `unzip` at run time):
 
 ```sh
 meson setup build

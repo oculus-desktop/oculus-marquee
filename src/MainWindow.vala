@@ -40,10 +40,6 @@ namespace Marquee {
         private Gtk.SearchEntry search_entry;
         private Gtk.Button voice_button;
         private VoiceSearch voice;
-        private Gtk.ProgressBar voice_progress = new Gtk.ProgressBar () {
-            show_text = true, text = _("Downloading voice search (190 MB)"), visible = false,
-            margin_start = 12, margin_end = 12, margin_bottom = 6
-        };
         private Gtk.ScrolledWindow pill_scroller;
         private Gtk.Box pills = new Gtk.Box (HORIZONTAL, 6);
         private Gtk.Stack views = new Gtk.Stack ();
@@ -89,7 +85,6 @@ namespace Marquee {
             engine.status.connect ((text) => toast (text));
             update_account ();
             voice.notify["state"].connect (on_voice_state);
-            voice.notify["downloaded"].connect (() => voice_progress.fraction = voice.downloaded);
             voice.message.connect ((text) => toast (text));
             voice.heard.connect (on_heard);
             on_voice_state ();
@@ -298,7 +293,6 @@ namespace Marquee {
 
             var browse = new Adw.ToolbarView () { content = views };
             browse.add_top_bar (header);
-            browse.add_top_bar (voice_progress);
             browse.add_top_bar (pill_scroller);
             // The page's title is what back buttons leading here say
             navigation.add (new Adw.NavigationPage.with_tag (browse, _("Videos"), "browse"));
@@ -829,7 +823,6 @@ namespace Marquee {
                     search_entry.placeholder_text = _("Search Videos or Paste a Link");
                     break;
             }
-            voice_progress.visible = voice.state == PREPARING;
             // While it is busy the button gives it up, and looks it
             var idle = voice.state == IDLE;
             voice_button.icon_name = idle ? "audio-input-microphone" : "process-stop";

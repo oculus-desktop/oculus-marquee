@@ -223,28 +223,54 @@ private async void scenario () throws Error {
     assert (!missing.ready);
 }
 
-private async void speech_model () throws Error {
+/* A stand-in for the dictation server: the greeting, then a start message, binary audio and a finish, answered with a
+ * transcript made from what arrived */
+private async void myna () throws Error {
     var directory = DirUtils.make_tmp ("marquee-XXXXXX");
-    var releases = new Releases (directory);
-    var into = Path.build_filename (directory, "speech");
+    var path = Path.build_filename (directory, "server.sock");
+    var received = 0;
+    var started = "";
+    var server = new Soup.Server (null);
+    server.add_websocket_handler ("/", null, null, (server, message, path, connection) => {
+        connection.send_text ("{\"type\": \"session.created\", \"protocol_version\": \"1\"}");
+        connection.message.connect ((type, data) => {
+            if (type == Soup.WebsocketDataType.BINARY) {
+                received += (int) data.get_size ();
+            } else if (((string) data.get_data ()).contains ("session.start")) {
+                started = (string) data.get_data ();
+            } else if (((string) data.get_data ()).contains ("session.finish")) {
+                connection.send_text ("{\"event\": \"transcription.final\", \"data\": {\"text\": \"volcanoes \"}}");
+                connection.send_text ("{\"event\": \"transcription.done\", \"data\": {\"text\": \"volcanoes for kids\"}}");
+            }
+        });
+    });
+    server.listen (new UnixSocketAddress (path), 0);
 
-    // The server answers any other address with its zip
-    var right = Checksum.compute_for_bytes (SHA256, releases.zip);
-    var wrong = new SpeechModel (into, releases.url, Checksum.compute_for_string (SHA256, "something else"));
+    var myna = new Myna (path);
+    assert (myna.available);
+    assert (!new Myna (Path.build_filename (directory, "missing.sock")).available);
+
+    var samples = new float[Speech.RATE * 3 / 2];
+    var text = yield myna.begin ("de").recognise (samples, null);
+    assert (text == "volcanoes for kids");
+    // 16-bit samples
+    assert (received == samples.length * 2);
+    assert (started.contains ("\"sample_rate_hz\":16000"));
+    assert (started.contains ("\"language\":\"de\""));
+    assert (started.contains ("\"protocol_version\":\"1\""));
+
+    // No language chosen: the server decides
+    started = "";
+    yield myna.begin ("auto").recognise (samples, null);
+    assert (!started.contains ("language"));
+
+    // Nothing listening: an error, not a hang
     try {
-        yield wrong.fetch ();
+        yield new Myna (Path.build_filename (directory, "missing.sock")).begin ("en").recognise (samples, null);
         assert_not_reached ();
-    } catch (EngineError.VERIFY e) {
-        assert (!wrong.ready);
+    } catch (Error e) {
     }
-    assert (Dir.open (into).read_name () == null);
-
-    var model = new SpeechModel (into, releases.url, right);
-    yield model.fetch ();
-    assert (model.ready);
-    var downloads = releases.downloads;
-    yield model.fetch ();
-    assert (releases.downloads == downloads);
+    server.disconnect ();
 }
 
 public static int main (string[] args) {
@@ -261,11 +287,11 @@ public static int main (string[] args) {
         });
         loop.run ();
     });
-    Test.add_func ("/speech-model", () => {
+    Test.add_func ("/myna", () => {
         var loop = new MainLoop ();
-        speech_model.begin ((obj, res) => {
+        myna.begin ((obj, res) => {
             try {
-                speech_model.end (res);
+                myna.end (res);
             } catch (Error e) {
                 error ("%s", e.message);
             }
