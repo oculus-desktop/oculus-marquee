@@ -19,6 +19,7 @@
     <name>Oculus Desktop</name>
   </developer>
   <url type="homepage">https://github.com/oculus-desktop</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
   <content_rating type="oars-1.1">
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
