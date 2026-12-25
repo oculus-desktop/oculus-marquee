@@ -1,0 +1,15 @@
+# Marquee ships as a Flatpak, so there is no RPM spec to take these from
+pkgconfig(glib-2.0)
+pkgconfig(gio-unix-2.0)
+pkgconfig(gtk4)
+pkgconfig(libadwaita-1)
+pkgconfig(granite-9)
+pkgconfig(gstreamer-1.0)
+pkgconfig(gstreamer-app-1.0)
+pkgconfig(libsoup-3.0)
+pkgconfig(json-glib-1.0)
+pkgconfig(webkitgtk-6.0)
+pkgconfig(malcontent-0)
+pkgconfig(gobject-introspection-1.0)
+# The parental control test plays AccountsService and polkit in Python
+python3-gobject
