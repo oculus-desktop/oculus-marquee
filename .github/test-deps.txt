@@ -13,3 +13,6 @@ pkgconfig(malcontent-0)
 pkgconfig(gobject-introspection-1.0)
 # The parental control test plays AccountsService and polkit in Python
 python3-gobject
+# The widget tests play small videos into the player
+gstreamer1-plugin-gtk4
+gstreamer1-plugins-good

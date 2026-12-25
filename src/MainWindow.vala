@@ -12,7 +12,7 @@ namespace Marquee {
         private YtDlpManager engine;
         private ParentalControlService policy;
         private ActivityClient activity;
-        private ThumbnailLoader thumbnails = new ThumbnailLoader ();
+        private ThumbnailLoader thumbnails;
         private Authorization authorization = new Authorization ();
         private Account account;
         private Suggestions suggestions;
@@ -64,8 +64,9 @@ namespace Marquee {
 
         public MainWindow (Gtk.Application app, AllowlistStore store, YtDlpManager engine,
                            ParentalControlService policy, ActivityClient activity, Account account,
-                           Suggestions suggestions, VoiceSearch voice) {
+                           Suggestions suggestions, VoiceSearch voice, ThumbnailLoader? thumbnails = null) {
             Object (application: app, title: _("Marquee"), default_width: 1100, default_height: 740);
+            this.thumbnails = thumbnails ?? new ThumbnailLoader ();
             this.store = store;
             this.engine = engine;
             this.policy = policy;

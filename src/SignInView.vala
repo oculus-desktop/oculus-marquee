@@ -12,6 +12,9 @@ namespace Marquee {
         /* A browser Google's sign-in accepts; it turns away pages that look embedded */
         private const string AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
+        /* Where signing in begins. Tests replace it, so that nothing reaches the network. */
+        public static string start = START;
+
         private Account account;
         private WebKit.WebView web;
         private bool checking = false;
@@ -37,7 +40,7 @@ namespace Marquee {
             toolbar.add_top_bar (new Adw.HeaderBar ());
             toolbar.add_top_bar (note);
             child = toolbar;
-            web.load_uri (START);
+            web.load_uri (start);
         }
 
         private static string? host_of (string address) {
