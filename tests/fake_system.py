@@ -5,8 +5,10 @@
 
 Run on a private bus that the program under test takes for the system bus. Never on the real one."""
 
+import atexit
 import os
-import sys
+import shutil
+import tempfile
 
 from gi.repository import Gio, GLib
 
@@ -119,15 +121,17 @@ class System:
 
 
 def private_bus():
-    """Start this script again inside a bus of its own, so nothing reaches the live session or system."""
-    if os.environ.get("MARQUEE_PRIVATE_BUS") != "1":
-        import tempfile
-        root = tempfile.mkdtemp(prefix="marquee-test-")
-        environment = dict(os.environ, MARQUEE_PRIVATE_BUS="1", XDG_RUNTIME_DIR=root, HOME=root,
-                           XDG_CONFIG_HOME=root + "/config", XDG_DATA_HOME=root + "/data",
-                           XDG_CACHE_HOME=root + "/cache", GSETTINGS_BACKEND="memory", GIO_USE_VFS="local")
-        for name in ("DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS"):
-            environment.pop(name, None)
-        os.execvpe("dbus-run-session", ["dbus-run-session", "--", sys.executable] + sys.argv, environment)
-    os.environ["DBUS_SYSTEM_BUS_ADDRESS"] = os.environ["DBUS_SESSION_BUS_ADDRESS"]
-    return os.environ["DBUS_SESSION_BUS_ADDRESS"]
+    """A bus of the test's own (GTestDBus), taken for the session and the system bus, so nothing reaches the live
+    ones. Returns it and its address; stop() it once done."""
+    root = tempfile.mkdtemp(prefix="marquee-test-")
+    atexit.register(shutil.rmtree, root, ignore_errors=True)
+    os.environ.update(XDG_RUNTIME_DIR=root, HOME=root, XDG_CONFIG_HOME=root + "/config",
+                      XDG_DATA_HOME=root + "/data", XDG_CACHE_HOME=root + "/cache",
+                      GSETTINGS_BACKEND="memory", GIO_USE_VFS="local")
+    for name in ("DISPLAY", "WAYLAND_DISPLAY"):
+        os.environ.pop(name, None)
+    test_bus = Gio.TestDBus.new(Gio.TestDBusFlags.NONE)
+    test_bus.up()
+    address = test_bus.get_bus_address()
+    os.environ["DBUS_SYSTEM_BUS_ADDRESS"] = os.environ["DBUS_SESSION_BUS_ADDRESS"] = address
+    return test_bus, address

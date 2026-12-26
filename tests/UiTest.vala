@@ -519,12 +519,31 @@ private void paste (string address) {
     box.response (Gtk.ResponseType.ACCEPT);
 }
 
+/* The window cases' fixture: the fake system back to nothing restricted, and a world of its own, which the case
+ * sets up further and opens */
+private World world;
+
+private void window_up () {
+    scratch_up ();
+    reset_system ();
+    world = new World ();
+    web.next = "";
+}
+
+private void window_down () {
+    // GLib also calls this for a case it frees without having run it (-p, a subprocess)
+    if (world == null) {
+        return;
+    }
+
+    world.close ();
+    world = null;
+    scratch_down ();
+}
+
 /* Tests */
 
 private void follow_and_unfollow () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     world.open ();
     // Nothing followed and nothing watched
     world.wait_for ("Follow Your First Channel");
@@ -584,13 +603,9 @@ private void follow_and_unfollow () {
     paste ("youtube.com/@nothing");
     world.wait_for ("No channel or playlist was found");
     assert_cmpuint (world.store.length, CompareOperator.EQ, 2);
-    world.close ();
 }
 
 private void search_and_errors () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     world.follow_nasa ();
     world.set_answer ("fail", "");
     world.open ();
@@ -642,13 +657,9 @@ private void search_and_errors () {
     press (empty.window, "Unfollow");
     until (() => empty.store.length == 0, "the channel to go");
     empty.close ();
-    world.close ();
 }
 
 private void suggestions () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     try {
         world.account = new Account (Path.build_filename (world.directory, "account"));
         world.account.store (".youtube.com\tTRUE\t/\tTRUE\t0\tSAPISID\tx\n");
@@ -706,13 +717,9 @@ private void suggestions () {
     world.action ("sign-in");
     until (() => world.page ().tag == "signin", "the sign-in page");
     assert_cmpstr (world.window.title, CompareOperator.EQ, "Sign In to YouTube");
-    world.close ();
 }
 
 private void family_and_approval () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     world.follow_nasa ();
     world.open ();
     world.wait_for ("Listed one");
@@ -791,14 +798,10 @@ private void family_and_approval () {
     world.wait_for ("Screen Time Is Over");
     fake ("schedule", "null");
     world.wait_for ("Nothing to Watch Yet");
-    world.close ();
 }
 
 private void rules_apply_to_videos () {
-    reset_system ();
     fake ("ratings", "{\"violence-realistic\":\"moderate\"}");
-    var world = new World ();
-    web.next = "";
     world.follow_nasa ();
     world.set_answer ("list", entry ("listaaaaaaa", "Listed one")
                       + entry ("liveaaaaaaa", "Broadcasting", ",\"live_status\":\"is_live\""));
@@ -816,13 +819,9 @@ private void rules_apply_to_videos () {
     // A change of rules ends what was playing
     fake ("ratings", "{}");
     until (() => world.page ().tag == "browse", "the player to close");
-    world.close ();
 }
 
 private void watching () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     world.follow_nasa ();
     try {
         new Account (Path.build_filename (world.directory, "account"))
@@ -856,13 +855,9 @@ private void watching () {
     world.wait_for ("Screen Locked");
     assert_cmpstr (world.page ().tag, CompareOperator.EQ, "browse");
     world.policy.set_screen_locked (false);
-    world.close ();
 }
 
 private void history_page () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     world.follow_nasa ();
     world.open ();
     world.action ("history");
@@ -892,7 +887,6 @@ private void history_page () {
     world.action ("history");
     until (() => world.page ().tag == "history", "History");
     world.wait_for ("History Isn't Available");
-    world.close ();
 }
 
 /* The dictation server: answers a finished recording with @reply */
@@ -916,9 +910,6 @@ private Soup.Server dictation (string path, string reply) {
 }
 
 private void voice_search () {
-    reset_system ();
-    var world = new World ();
-    web.next = "";
     world.follow_nasa ();
     world.open ();
     world.wait_for ("Listed one");
@@ -984,7 +975,6 @@ private void voice_search () {
     world.voice.toggle ();
     until (() => said == "Nothing was heard", "noise to be dropped");
     server.disconnect ();
-    world.close ();
 }
 
 /* A source for the player on its own */
@@ -1290,14 +1280,14 @@ public static int main (string[] args) {
 
     var folders = new TestSuite ("ui");
     folders.add (new TestCase ("player", scratch_up, player, scratch_down));
-    folders.add (new TestCase ("window-follow", scratch_up, follow_and_unfollow, scratch_down));
-    folders.add (new TestCase ("window-search", scratch_up, search_and_errors, scratch_down));
-    folders.add (new TestCase ("window-suggestions", scratch_up, suggestions, scratch_down));
-    folders.add (new TestCase ("window-family", scratch_up, family_and_approval, scratch_down));
-    folders.add (new TestCase ("window-rules", scratch_up, rules_apply_to_videos, scratch_down));
-    folders.add (new TestCase ("window-watching", scratch_up, watching, scratch_down));
-    folders.add (new TestCase ("window-history", scratch_up, history_page, scratch_down));
-    folders.add (new TestCase ("window-voice", scratch_up, voice_search, scratch_down));
+    folders.add (new TestCase ("window-follow", window_up, follow_and_unfollow, window_down));
+    folders.add (new TestCase ("window-search", window_up, search_and_errors, window_down));
+    folders.add (new TestCase ("window-suggestions", window_up, suggestions, window_down));
+    folders.add (new TestCase ("window-family", window_up, family_and_approval, window_down));
+    folders.add (new TestCase ("window-rules", window_up, rules_apply_to_videos, window_down));
+    folders.add (new TestCase ("window-watching", window_up, watching, window_down));
+    folders.add (new TestCase ("window-history", window_up, history_page, window_down));
+    folders.add (new TestCase ("window-voice", window_up, voice_search, window_down));
     folders.add (new TestCase ("sign-in", scratch_up, sign_in, scratch_down));
     TestSuite.get_root ().add_suite ((owned) folders);
     var result = Test.run ();

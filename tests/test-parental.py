@@ -16,7 +16,7 @@ from fake_system import APP_FILTER, LIMITS, WEB_FILTER, System, private_bus  # n
 from gi.repository import GLib  # noqa: E402
 
 PROBE = sys.argv[1]
-address = private_bus()
+test_bus, address = private_bus()
 system = System(address)
 context = GLib.MainContext.default()
 
@@ -141,3 +141,6 @@ with tempfile.TemporaryDirectory() as directory:
     probe.expect("approved open none")
     probe.close()
     check("Family Settings tightens")
+
+# Not down(): that insists every connection is gone, and this one is still the fakes'
+test_bus.stop()
