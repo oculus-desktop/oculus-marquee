@@ -39,6 +39,7 @@ namespace Marquee {
             var view = new Adw.ToolbarView () { content = stack };
             view.add_top_bar (ViewHeader.create (_("Videos")));
             child = view;
+            Marble.Flat.page (view);
 
             shown.connect (() => load.begin ());
         }

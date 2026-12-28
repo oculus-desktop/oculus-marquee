@@ -20,6 +20,8 @@ gio_unix_dep = dependency('gio-unix-2.0')
 gtk_dep = dependency('gtk4', version: '>= 4.14')
 adw_dep = dependency('libadwaita-1', version: '>= 1.6')
 granite_dep = dependency('granite-9')
+# Flat windows: pages that themes can turn to glass
+marble_dep = dependency('marble-9')
 gst_dep = dependency('gstreamer-1.0', version: '>= 1.24')
 gst_app_dep = dependency('gstreamer-app-1.0')
 soup_dep = dependency('libsoup-3.0')

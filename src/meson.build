@@ -30,7 +30,7 @@ logic_deps = [
     glib_dep, gobject_dep, gio_dep, gio_unix_dep, soup_dep, json_dep, posix_dep, math_dep, config_vapi
 ] + malcontent_dep
 app_deps = logic_deps + [
-    gtk_dep, adw_dep, granite_dep, gst_dep, gst_app_dep, webkit_dep
+    gtk_dep, adw_dep, granite_dep, marble_dep, gst_dep, gst_app_dep, webkit_dep
 ]
 
 executable(

@@ -108,6 +108,7 @@ namespace Marquee {
             };
             view.add_top_bar (ViewHeader.create (_("Videos")));
             child = view;
+            Marble.Flat.page (view);
         }
 
         private void fill_channels () {

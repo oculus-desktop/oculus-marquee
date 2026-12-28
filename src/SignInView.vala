@@ -40,6 +40,7 @@ namespace Marquee {
             toolbar.add_top_bar (new Adw.HeaderBar ());
             toolbar.add_top_bar (note);
             child = toolbar;
+            Marble.Flat.page (toolbar);
             web.load_uri (start);
         }
 

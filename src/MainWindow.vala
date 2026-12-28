@@ -293,6 +293,7 @@ namespace Marquee {
             views.add_named (new Gtk.ScrolledWindow () { child = message_bin, hscrollbar_policy = NEVER }, "message");
 
             var browse = new Adw.ToolbarView () { content = views };
+            Marble.Flat.page (browse);
             browse.add_top_bar (header);
             browse.add_top_bar (pill_scroller);
             // The page's title is what back buttons leading here say
@@ -301,6 +302,7 @@ namespace Marquee {
             player = new VideoPlayerView (this);
             player.leave.connect (() => navigation.pop ());
             var player_view = new Adw.ToolbarView () { content = player };
+            Marble.Flat.page (player_view);
             var player_header = new Adw.HeaderBar () { show_back_button = false };
             player_back.clicked.connect (() => navigation.pop ());
             player_header.pack_start (player_back);
@@ -331,6 +333,7 @@ namespace Marquee {
                 content = new Gtk.ScrolledWindow () { child = blocked_page, hscrollbar_policy = NEVER }
             };
             blocked.add_top_bar (new Adw.HeaderBar ());
+            Marble.Flat.page (blocked);
 
             screens.add_named (navigation, "app");
             screens.add_named (blocked, "blocked");
